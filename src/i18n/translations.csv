@@ -275,7 +275,7 @@ lighting.angle,Abertura,Cone angle
 lighting.direction,Direção,Direction
 lighting.castShadows,Paredes bloqueiam a luz,Walls block the light
 lighting.hints.select,[Arraste] luzes e pontos para mover | [Puxe uma parede] para curvá-la | [Shift + arrastar] move a parede inteira | [Clique num token] para dar luz a ele,[Drag] lights and points to move them | [Pull a wall] to curve it | [Shift + drag] moves the whole wall | [Click a token] to give it light
-lighting.hints.wall,[Clique] adiciona pontos | [Clique e arraste] faz uma parede curva | [Clique num ponto] para continuar dele | [Arraste um ponto] para movê-lo | [Puxe uma parede] para curvá-la | [Shift] trava 15° | [Esc] termina,[Click] adds points | [Click and drag] draws a curved wall | [Click a point] to continue from it | [Drag a point] to move it | [Pull a wall] to curve it | [Shift] snaps to 15° | [Esc] finishes
+lighting.hints.wall,"[Clique] adiciona pontos | [Clique e arraste] faz uma parede curva | [Clique num ponto] continua dele | [Arraste um ponto] move | [Shift] trava 15° | [Esc] termina a parede, de novo sai do desenho","[Click] adds points | [Click and drag] draws a curved wall | [Click a point] continues from it | [Drag a point] moves it | [Shift] snaps to 15° | [Esc] ends the wall, again leaves drawing"
 lighting.hints.point,[Clique] no mapa para posicionar a luz | [Clique num token] para conectá-la ao token | [Esc] cancela,[Click] the map to place the light | [Click a token] to attach it to the token | [Esc] cancels
 lighting.hints.spot,[Clique] no mapa para posicionar o holofote | [Clique num token] para conectá-lo ao token | [Esc] cancela,[Click] the map to place the spotlight | [Click a token] to attach it to the token | [Esc] cancels
 lighting.hints.segmentSelected,Parede selecionada | [Puxe] para curvar | [Ctrl+D] duplica | [Delete] exclui | vire [porta] no painel,Wall selected | [Pull] to curve | [Ctrl+D] duplicates | [Delete] removes | turn it into a [door] in the panel
@@ -362,12 +362,10 @@ lighting.token.spotAttachedHint,Presa ao token: gira com ele. Shift+Q / Shift+E 
 lighting.hints.tokenSelected,Token selecionado | adicione ou edite as luzes dele na barra acima | [Shift+Q / Shift+E] aponta o holofote,Token selected | add or edit its lights in the bar above | [Shift+Q / Shift+E] aims the spotlight
 soundboard.itemCount,{count} itens,{count} items
 soundboard.itemCount_one,{count} item,{count} item
-lighting.tools.selectHint,"Selecionar e mover luzes, paredes e tokens","Select and move lights, walls and tokens"
-lighting.tools.wallHint,Desenhar paredes (também move pontos e curva paredes),Draw walls (also moves points and curves walls)
 lighting.ambientShort,Ambiente,Ambient
 lighting.lightTitle,Luz,Light
 lighting.previewOn,Vendo como os jogadores,Previewing as players
-lighting.hints.empty,Comece pelas [Paredes] para bloquear a luz | depois use [+ Luz] para posicionar luzes,Start with [Walls] to block light | then use [+ Light] to place lights
+lighting.hints.empty,Use [Parede] para bloquear a luz | e [+ Luz] para posicionar luzes,Use [Wall] to block light | and [+ Light] to place lights
 lighting.hints.lightSelected,Luz selecionada | [Arraste] para mover | [Alças] mudam alcance e direção | [Ctrl+D] duplica | [Delete] exclui,Light selected | [Drag] to move | [Handles] change range and direction | [Ctrl+D] duplicates | [Delete] removes
 toolbar.hints.fog,[Arraste] para cobrir uma área | [Clique] numa névoa para selecioná-la | [Delete] remove a névoa selecionada,[Drag] to cover an area | [Click] a fog area to select it | [Delete] removes the selected fog
 toolbar.hints.draw,[Arraste] para desenhar sobre o mapa | troque para a [Borracha] para apagar,[Drag] to draw on the map | switch to the [Eraser] to erase
@@ -380,8 +378,21 @@ help.keys.click,Clique,Click
 help.fogCreate,Cobrir uma área com névoa,Cover an area with fog
 help.fogSelect,Selecionar uma névoa,Select a fog area
 help.drawStroke,Desenhar ou apagar,Draw or erase
-help.lightTools,Selecionar / paredes,Select / walls
 help.lightAdd,Adicionar luz pontual / holofote,Add point light / spotlight
 help.wallSnap,Travar ângulos de 15° na parede,Snap walls to 15°
 help.wallSplit,Dividir parede,Split wall
 help.wallFinish,Terminar a parede,Finish the wall
+lighting.add.wall,Parede,Wall
+lighting.add.wallTitle,Desenhar paredes,Draw walls
+lighting.add.drawingWalls,Desenhando paredes,Drawing walls
+common.done,Concluir,Done
+fog.coverMap,Cobrir o mapa,Cover the map
+fog.coverMapTip,Cobre o mapa inteiro com névoa (Ctrl+Z desfaz),Covers the whole map with fog (Ctrl+Z undoes)
+fog.coverMapNeedsMap,Adicione uma imagem de fundo para cobrir o mapa,Add a background image to cover the map
+fog.clearAll,Remover toda a névoa,Remove all fog
+fog.clearAllTip,Remove todas as áreas de névoa da cena (Ctrl+Z desfaz),Removes every fog area in the scene (Ctrl+Z undoes)
+fog.count,{count} áreas,{count} areas
+fog.count_one,{count} área,{count} area
+help.undo,Desfazer,Undo
+help.redo,Refazer,Redo
+help.lightWalls,Desenhar paredes (Esc termina),Draw walls (Esc finishes)

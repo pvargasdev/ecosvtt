@@ -1,12 +1,14 @@
 import React, { useState, useRef, useEffect, useCallback, memo } from 'react';
 import { WindowHeader, IconButton } from '../ui/controls';
 import { WINDOW_CLASS, WINDOW_TOP } from '../ui/styles';
+import { useWindowDrag, WindowDragContext } from '../ui/windowDrag';
 import { useGame } from '../../context/GameContext';
 import { Music, Settings, Image as ImageIcon, Users, ArrowLeft, Map, Plus, Trash2, X, ChevronDown, LogOut, Edit2, RotateCcw, Check, Search, Square, MousePointer, AlertTriangle, Folder, FolderPlus, CornerLeftUp, Copy, HelpCircle, Import, Speaker, Dices, MapPin, MapPinOff, File as FileIcon, PenTool, Eraser, Lightbulb, MousePointer2, CloudFog, Pencil, } from 'lucide-react';
 import { imageDB } from '../../context/db';
 import SoundboardWindow from '../Soundboard/SoundboardWindow';
 import HostControls from '../Network/HostControls';
 import LightingToolbar from '../Lighting/LightingToolbar';
+import FogToolbar from './Toolbar/FogToolbar';
 import DrawingToolbar from './Toolbar/DrawingToolbar';
 import { SegmentedControl, ToolbarButton, ToolbarDivider, TipButton, ContextBar } from './Toolbar/ToolbarParts';
 import { MODE_ACCENTS } from './Toolbar/theme';
@@ -17,11 +19,14 @@ import { useTranslation } from '../../i18n';
 
 let currentDraggingId = null;
 
-const WindowWrapper = ({ children, className, containerRef }) => (
-    <div 
-        ref={containerRef} 
-        data-ecos-window="true" 
+const WindowWrapper = ({ children, className, containerRef, dragId }) => {
+    const drag = useWindowDrag(dragId || 'window');
+    return (
+    <div
+        ref={containerRef}
+        data-ecos-window="true"
         data-ecos-ui="true"
+        style={drag.style}
         className={`pointer-events-auto cursor-default ${className}`}
         onMouseDown={e => e.stopPropagation()} 
         onClick={e => e.stopPropagation()} 
@@ -29,9 +34,10 @@ const WindowWrapper = ({ children, className, containerRef }) => (
         onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); }}
         onDrop={(e) => { e.preventDefault(); e.stopPropagation(); }}
     >
-        {children}
+        <WindowDragContext.Provider value={drag.handle}>{children}</WindowDragContext.Provider>
     </div>
-);
+    );
+};
 
 const SceneThumbnail = memo(({ imageId, thumbnailId }) => {
     const [src, setSrc] = useState(null);
@@ -445,7 +451,7 @@ const AssetDock = ({ isOpen, onClose }) => {
     const showBreadcrumb = currentFolderId !== null;
 
     return (
-        <WindowWrapper containerRef={libraryRef} className={`absolute ${WINDOW_TOP} right-4 w-80 flex flex-col max-h-[60vh] z-40 ${WINDOW_CLASS}`}>
+        <WindowWrapper containerRef={libraryRef} dragId="library" className={`absolute ${WINDOW_TOP} right-4 w-80 flex flex-col max-h-[60vh] z-40 ${WINDOW_CLASS}`}>
             <WindowHeader icon={Users} title={t('library.title')} onClose={onClose} closeLabel={t('common.close')}>
                 <IconButton icon={FolderPlus} label={t('common.createFolder')} onClick={() => addFolder(t('common.folder'), currentFolderId)} />
             </WindowHeader>
@@ -728,7 +734,7 @@ const SceneSelector = ({ isOpen, onClose, currentFolderId, setCurrentFolderId })
         : t('scenes.root');
 
     return (
-        <WindowWrapper containerRef={sceneRef} className={`absolute ${WINDOW_TOP} right-4 w-80 z-50 overflow-hidden flex flex-col max-h-[60vh] ${WINDOW_CLASS}`}>
+        <WindowWrapper containerRef={sceneRef} dragId="scenes" className={`absolute ${WINDOW_TOP} right-4 w-80 z-50 overflow-hidden flex flex-col max-h-[60vh] ${WINDOW_CLASS}`}>
             <WindowHeader icon={Map} title={t('scenes.title')} onClose={onClose} closeLabel={t('common.close')}>
                 <IconButton icon={FolderPlus} label={t('common.createFolder')} onClick={() => { setCreateMode('folder'); setIsCreating(true); }} />
                 <IconButton icon={Plus} label={t('scenes.createScene')} onClick={() => { setCreateMode('scene'); setIsCreating(true); }} />
@@ -855,7 +861,7 @@ const MapConfigModal = ({ isOpen, onClose }) => {
     };
 
     return (
-        <WindowWrapper containerRef={mapConfigRef} className={`absolute ${WINDOW_TOP} right-4 w-80 flex flex-col z-50 ${WINDOW_CLASS}`}>
+        <WindowWrapper containerRef={mapConfigRef} dragId="mapConfig" className={`absolute ${WINDOW_TOP} right-4 w-80 flex flex-col z-50 ${WINDOW_CLASS}`}>
             <WindowHeader icon={ImageIcon} title={t('mapConfig.title')} onClose={onClose} closeLabel={t('common.close')} />
             <div className="p-4 space-y-4">
                 <div onClick={() => mapInputRef.current?.click()} className="flex items-center justify-center gap-2 p-3 border border-dashed border-glass-border rounded hover:bg-white/5 cursor-pointer text-sm text-text-secondary hover:text-text-main transition-colors"><ImageIcon size={16}/> {activeScene?.mapImageId ? t('common.changeImage') : t('common.chooseImage')}</div>
@@ -885,6 +891,8 @@ const HelpWindow = ({ isOpen, onClose }) => {
     const shortcuts = [
         { group: t('help.groups.general') },
         { key: "1 / 2 / 3 / 4", desc: t('help.switchMode') },
+        { key: "Ctrl + Z", desc: t('help.undo') },
+        { key: "Ctrl + Shift + Z", desc: t('help.redo') },
         { key: t('help.keys.dragEmpty'), desc: t('help.panView') },
         { key: t('help.keys.middleClickSpace'), desc: t('help.panView') },
         { key: t('help.keys.scroll'), desc: t('help.zoom') },
@@ -909,7 +917,7 @@ const HelpWindow = ({ isOpen, onClose }) => {
         { group: t('toolbar.modes.draw') },
         { key: t('help.keys.drag'), desc: t('help.drawStroke') },
         { group: t('toolbar.modes.lighting') },
-        { key: "V / W", desc: t('help.lightTools') },
+        { key: "W", desc: t('help.lightWalls') },
         { key: "L / H", desc: t('help.lightAdd') },
         { key: "Shift", desc: t('help.wallSnap') },
         { key: t('help.keys.doubleClick'), desc: t('help.wallSplit') },
@@ -917,7 +925,7 @@ const HelpWindow = ({ isOpen, onClose }) => {
     ];
 
     return (
-        <WindowWrapper containerRef={helpRef} className={`absolute ${WINDOW_TOP} right-4 w-80 max-h-[70vh] flex flex-col z-50 ${WINDOW_CLASS}`}>
+        <WindowWrapper containerRef={helpRef} dragId="help" className={`absolute ${WINDOW_TOP} right-4 w-80 max-h-[70vh] flex flex-col z-50 ${WINDOW_CLASS}`}>
             <WindowHeader icon={HelpCircle} title={t('help.title')} onClose={onClose} closeLabel={t('common.close')} />
             <div className="p-4 space-y-2 overflow-y-auto scrollbar-thin">
                 {shortcuts.map((item, i) => (item.group ? (
@@ -934,7 +942,7 @@ const HelpWindow = ({ isOpen, onClose }) => {
 };
 
 
-export const VTTLayout = ({ zoomValue, onZoomChange, activeTool, setActiveTool, showUI, setIsResizingBrush, alertMessage, setAlertMessage, clearAlert, lightingControls }) => {
+export const VTTLayout = ({ zoomValue, onZoomChange, activeTool, setActiveTool, showUI, setIsResizingBrush, alertMessage, setAlertMessage, clearAlert, lightingControls, fogControls }) => {
   const { 
       activeAdventure, 
       activeScene, 
@@ -995,7 +1003,7 @@ export const VTTLayout = ({ zoomValue, onZoomChange, activeTool, setActiveTool, 
       setActiveTool(toolByMode[mode]);
       closeAllMenus();
   };
-  const hasContextBar = currentMode === 'draw' || isLightingMode;
+  const hasContextBar = currentMode === 'draw' || isLightingMode || (currentMode === 'fog' && !!fogControls);
 
   // Teclas 1–4 trocam de modo (fora de campos de texto e sem modificadores).
   useEffect(() => {
@@ -1140,6 +1148,13 @@ export const VTTLayout = ({ zoomValue, onZoomChange, activeTool, setActiveTool, 
                 <ToolbarButton icon={LogOut} label={t('toolbar.leave')} danger tooltipAlign="right" onClick={(e) => { e.stopPropagation(); backToSelect(); closeAllMenus(); setConfirmModal({ open: true, message: t('toolbar.leaveAdventureQuestion'), onConfirm: () => setActiveAdventureId(null) }); }} />
               </div>
 
+              {currentMode === 'fog' && fogControls && (
+                  <div className="pointer-events-auto">
+                      <ContextBar accent={MODE_ACCENTS.fog}>
+                          <FogToolbar {...fogControls} />
+                      </ContextBar>
+                  </div>
+              )}
               {currentMode === 'draw' && (
                   <div className="pointer-events-auto">
                       <ContextBar accent={MODE_ACCENTS.draw}>

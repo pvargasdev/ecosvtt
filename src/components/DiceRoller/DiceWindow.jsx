@@ -110,7 +110,7 @@ const DiceWindow = ({ onClose, WindowWrapperComponent }) => {
   };
 
   return (
-    <WindowWrapperComponent className={`absolute ${WINDOW_TOP} right-4 w-80 flex flex-col z-50 overflow-hidden max-h-[60vh] ${WINDOW_CLASS}`}>
+    <WindowWrapperComponent dragId="dice" className={`absolute ${WINDOW_TOP} right-4 w-80 flex flex-col z-50 overflow-hidden max-h-[60vh] ${WINDOW_CLASS}`}>
       <DiceStyles />
 
       <WindowHeader icon={Dices} title={t('dice.title')} onClose={onClose} closeLabel={t('common.close')}>

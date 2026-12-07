@@ -4,6 +4,7 @@ import { useTranslation } from '../../i18n';
 import LightSettings from './LightSettings';
 import { WindowHeader, IconButton, Segmented } from '../ui/controls';
 import { WINDOW_CLASS, PANEL_TOP } from '../ui/styles';
+import { useWindowDrag, WindowDragContext } from '../ui/windowDrag';
 
 // Painel da luz selecionada (no mesmo padrão das outras janelas).
 // Serve para luzes do mapa e para luzes presas a um token (`attached`): nessas o tipo
@@ -11,15 +12,18 @@ import { WINDOW_CLASS, PANEL_TOP } from '../ui/styles';
 const LightPropertiesPanel = ({ light, onChange, onRemove, onDuplicate, onClose, attached = false, direction }) => {
     const t = useTranslation();
     const isSpot = light.type === 'spot';
+    const drag = useWindowDrag('lightPanel');
 
     return (
         <div
             data-ecos-window="true"
             data-ecos-ui="true"
             className={`absolute ${PANEL_TOP} right-4 z-50 flex w-80 max-h-[calc(100vh-140px)] flex-col ${WINDOW_CLASS}`}
+            style={drag.style}
             onMouseDown={e => e.stopPropagation()}
             onWheel={e => e.stopPropagation()}
         >
+            <WindowDragContext.Provider value={drag.handle}>
             <WindowHeader icon={isSpot ? Flashlight : Sun} title={attached ? (isSpot ? t('lighting.spotLight') : t('lighting.pointLight')) : t('lighting.lightTitle')} onClose={onClose} closeLabel={t('common.close')}>
                 <IconButton icon={Power} label={light.enabled ? t('lighting.turnOff') : t('lighting.turnOn')} active={light.enabled} onClick={() => onChange({ enabled: !light.enabled })} />
                 {onDuplicate && <IconButton icon={Copy} label={t('common.duplicate')} onClick={onDuplicate} />}
@@ -45,6 +49,7 @@ const LightPropertiesPanel = ({ light, onChange, onRemove, onDuplicate, onClose,
 
                 <LightSettings light={light} update={onChange} direction={direction} />
             </div>
+            </WindowDragContext.Provider>
         </div>
     );
 };

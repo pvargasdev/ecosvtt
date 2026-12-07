@@ -17,6 +17,7 @@ import LightingLayer from '../Lighting/LightingLayer';
 import LightingEditor from '../Lighting/LightingEditor';
 import LightPropertiesPanel from '../Lighting/LightPropertiesPanel';
 import LightingHints from '../Lighting/LightingHints';
+import { useSceneHistory } from './useSceneHistory';
 import HintBar from '../ui/HintBar';
 import WallPanel from '../Lighting/WallPanel';
 import DoorControls from '../Lighting/DoorControls';
@@ -173,6 +174,7 @@ const Board = ({ showUI }) => {
   const lastRotationStepRef = useRef(0);
   const [lightTool, setLightTool] = useState('select');
   const [lightSelection, setLightSelection] = useState(null);
+  const { undo, redo } = useSceneHistory(activeScene, updateScene, !isPlayer);
   const [lightingInteractive, setLightingInteractive] = useState(false);
   const [previewAsPlayer, setPreviewAsPlayer] = useState(false);
 
@@ -534,6 +536,14 @@ const Board = ({ showUI }) => {
         // Copiar/colar vale para tudo (tokens, névoa, pins, luzes e paredes), não só tokens.
         const ctrl = e.ctrlKey || e.metaKey;
         const lowerKey = e.key.toLowerCase();
+
+        // Ctrl+Z desfaz; Ctrl+Shift+Z ou Ctrl+Y refaz.
+        if (ctrl && !isPlayer && (lowerKey === 'z' || lowerKey === 'y')) {
+            e.preventDefault();
+            const done = lowerKey === 'y' || e.shiftKey ? redo() : undo();
+            if (done) { setLightSelection(null); setSelectedIds(new Set()); setSelectedFogIds(new Set()); setSelectedPinIds(new Set()); }
+            return;
+        }
         if (ctrl && !isPlayer && activeScene && ['c', 'v', 'd'].includes(lowerKey)) {
             if (lowerKey === 'c') {
                 const data = collectClipboard();
@@ -704,7 +714,7 @@ const Board = ({ showUI }) => {
     
     window.addEventListener('keydown', handleKeyDown); window.addEventListener('keyup', handleKeyUp);
     return () => { window.removeEventListener('keydown', handleKeyDown); window.removeEventListener('keyup', handleKeyUp); };
-  }, [lightSelection, activeTool, isPlayer, selectedIds, selectedFogIds, selectedPinIds, activeScene, deleteMultipleTokenInstances, deleteMultipleFogAreas, deleteMultiplePins, setActiveTool, addTokenInstance, updateTokenInstance, hasMapSize, mapSize.w, mapSize.h, effectiveMapScale, getMinScale]);
+  }, [undo, redo, lightSelection, activeTool, isPlayer, selectedIds, selectedFogIds, selectedPinIds, activeScene, deleteMultipleTokenInstances, deleteMultipleFogAreas, deleteMultiplePins, setActiveTool, addTokenInstance, updateTokenInstance, hasMapSize, mapSize.w, mapSize.h, effectiveMapScale, getMinScale]);
 
   const animateCamera = useCallback(() => {
       const target = targetViewRef.current;
@@ -1198,7 +1208,7 @@ const Board = ({ showUI }) => {
 
   return (
     <div 
-        className={`w-full h-full relative overflow-hidden bg-ecos-bg transition-colors duration-300 touch-none ${
+        className={`w-full h-full relative overflow-clip bg-ecos-bg transition-colors duration-300 touch-none ${
             interaction.mode === 'PANNING' ? 'cursor-grabbing' :
             activeTool === 'lighting' ? (lightTool === 'select' ? 'cursor-default' : 'cursor-crosshair') :
             activeTool === 'fogOfWar' ? 'cursor-crosshair' :
@@ -1391,6 +1401,18 @@ const Board = ({ showUI }) => {
                 alertMessage={alertMessage}
                 setAlertMessage={setAlertMessage}
                 clearAlert={clearAlert}
+                fogControls={activeTool === 'fogOfWar' && displayScene ? {
+                    count: (displayScene.fogOfWar || []).length,
+                    canCover: !!lightingMapRect && (hasMapSize || !!displayScene.mapNaturalSize),
+                    onCoverMap: () => {
+                        if (!lightingMapRect) return;
+                        addFogArea(displayScene.id, { x: lightingMapRect.x, y: lightingMapRect.y, width: lightingMapRect.w, height: lightingMapRect.h, color: 'rgba(0, 0, 0, 0.85)' });
+                    },
+                    onClearAll: () => {
+                        deleteMultipleFogAreas(displayScene.id, (displayScene.fogOfWar || []).map(f => f.id));
+                        setSelectedFogIds(new Set());
+                    }
+                } : null}
                 lightingControls={isLightingMode ? {
                     lighting: sceneLighting,
                     setLighting: commitLighting,

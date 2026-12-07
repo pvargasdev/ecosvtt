@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { MousePointer2, BrickWall, Flashlight, Sun, Eye, Contrast, Plus, X, Check, CircleUserRound } from 'lucide-react';
-import { SegmentedControl, Switch, ToolbarButton, ToolbarDivider, TipButton } from '../VTT/Toolbar/ToolbarParts';
+import { BrickWall, Flashlight, Sun, Eye, Contrast, Plus, X, Check, CircleUserRound } from 'lucide-react';
+import { Switch, ToolbarButton, ToolbarDivider, TipButton } from '../VTT/Toolbar/ToolbarParts';
 import { useTranslation } from '../../i18n';
 import { AMBIENT_PRESETS } from '../../lighting/model';
 import { MODE_ACCENTS } from '../VTT/Toolbar/theme';
@@ -159,8 +159,10 @@ const LightingToolbar = ({
     const ambientRef = useRef(null);
     const addRef = useRef(null);
     const enabled = lighting.enabled;
-    const placingType = tool === 'point' || tool === 'spot' ? tool : null;
-    const placing = LIGHT_TYPES.find(l => l.id === placingType);
+    // Fora da edição normal, a barra mostra o que está sendo criado (parede ou luz).
+    const placing = tool === 'wall'
+        ? { icon: BrickWall, text: t('lighting.add.drawingWalls') }
+        : LIGHT_TYPES.filter(l => l.id === tool).map(l => ({ icon: l.icon, text: t('lighting.add.placing', { light: t(l.labelKey) }) }))[0];
 
     // Popovers e o painel do item selecionado ocupam o mesmo canto da tela, então nunca
     // ficam abertos juntos: abrir um popover limpa a seleção, e selecionar algo fecha
@@ -198,39 +200,40 @@ const LightingToolbar = ({
             ) : (
                 <>
                     <ToolbarDivider />
-                    <SegmentedControl
-                        value={placingType ? null : tool}
-                        onChange={setTool}
-                        showAllLabels
-                        items={[
-                            { id: 'select', icon: MousePointer2, label: t('lighting.tools.select'), hint: t('lighting.tools.selectHint'), shortcut: 'V', accent: LIGHT_ACCENT },
-                            { id: 'wall', icon: BrickWall, label: t('lighting.tools.wall'), hint: t('lighting.tools.wallHint'), shortcut: 'W', accent: LIGHT_ACCENT }
-                        ]}
-                    />
-
-                    <div ref={addRef}>
-                        {placing ? (
-                            // Modo de posicionamento ativo: mostra o tipo e um jeito óbvio de cancelar.
-                            <div className="flex h-8 items-center gap-2 rounded-lg pl-2 pr-1 text-[13px]" style={{ color: LIGHT_ACCENT, background: `${LIGHT_ACCENT}1a` }}>
-                                <PlacingIcon size={16} />
-                                <span className="whitespace-nowrap">{t('lighting.add.placing', { light: t(placing.labelKey) })}</span>
-                                <TipButton onClick={() => setTool('select')} tip={t('common.cancel')} shortcut="Esc" className="flex h-6 w-6 items-center justify-center rounded-md text-text-secondary hover:bg-black/30 hover:text-text-main">
-                                    <X size={14} />
+                    {placing ? (
+                        // Criando algo: mostra o quê e um jeito óbvio de parar (Esc ou X).
+                        <div className="flex h-8 items-center gap-2 rounded-lg pl-2 pr-1 text-[13px]" style={{ color: LIGHT_ACCENT, background: `${LIGHT_ACCENT}1a` }}>
+                            <PlacingIcon size={16} />
+                            <span className="whitespace-nowrap">{placing.text}</span>
+                            <TipButton onClick={() => setTool('select')} tip={t('common.done')} shortcut="Esc" className="flex h-6 w-6 items-center justify-center rounded-md text-text-secondary hover:bg-black/30 hover:text-text-main">
+                                <X size={14} />
+                            </TipButton>
+                        </div>
+                    ) : (
+                        <>
+                            <TipButton
+                                onClick={() => { onPopoverOpen?.(); setPopover(null); setTool('wall'); }}
+                                tip={t('lighting.add.wallTitle')}
+                                shortcut="W"
+                                className="flex h-8 items-center gap-2 rounded-lg px-2 text-[13px] text-text-secondary transition-colors hover:bg-white/5 hover:text-text-main"
+                            >
+                                <BrickWall size={16} />
+                                {t('lighting.add.wall')}
+                            </TipButton>
+                            <div ref={addRef}>
+                                <TipButton
+                                    onClick={() => togglePopover('add', addRef, 288)}
+                                    aria-pressed={popover?.kind === 'add'}
+                                    tip={popover?.kind === 'add' ? null : t('lighting.add.title')}
+                                    shortcut="L / H"
+                                    className={`flex h-8 items-center gap-2 rounded-lg px-2 text-[13px] transition-colors ${popover?.kind === 'add' ? 'bg-white/10 text-text-main' : 'text-text-secondary hover:bg-white/5 hover:text-text-main'}`}
+                                >
+                                    <Plus size={16} />
+                                    {t('lighting.add.button')}
                                 </TipButton>
                             </div>
-                        ) : (
-                            <TipButton
-                                onClick={() => togglePopover('add', addRef, 288)}
-                                aria-pressed={popover?.kind === 'add'}
-                                tip={popover?.kind === 'add' ? null : t('lighting.add.title')}
-                                shortcut="L / H"
-                                className={`flex h-8 items-center gap-2 rounded-lg px-2 text-[13px] transition-colors ${popover?.kind === 'add' ? 'bg-white/10 text-text-main' : 'text-text-secondary hover:bg-white/5 hover:text-text-main'}`}
-                            >
-                                <Plus size={16} />
-                                {t('lighting.add.button')}
-                            </TipButton>
-                        )}
-                    </div>
+                        </>
+                    )}
 
                     {selectedToken && (
                         <>

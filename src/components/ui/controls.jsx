@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { X } from 'lucide-react';
+import { WindowDragContext } from './windowDrag';
 
 // Controles compartilhados por janelas e painéis, para cada tipo de controle ter uma
 // única aparência no app. A cor só aparece onde o modo ativo pede (`accent`).
@@ -114,8 +115,10 @@ export const IconButton = ({ icon, label, onClick, danger, active, className = '
 // Cabeçalho comum das janelas flutuantes (ver WINDOW_CLASS em styles.js).
 export const WindowHeader = ({ icon, title, meta, children, onClose, closeLabel }) => {
     const Icon = icon;
+    // Dentro de uma janela arrastável, o cabeçalho é a alça de arrastar.
+    const drag = useContext(WindowDragContext);
     return (
-        <div className="flex h-12 shrink-0 items-center gap-2 border-b border-glass-border px-4">
+        <div {...(drag || {})} className={`flex h-12 shrink-0 items-center gap-2 border-b border-glass-border px-4 ${drag ? 'cursor-grab select-none active:cursor-grabbing' : ''}`}>
             {Icon && <Icon size={16} className="shrink-0 text-text-secondary" />}
             <h3 className="truncate text-sm font-medium text-text-main">{title}</h3>
             {meta && <span className="ml-1 truncate text-xs text-text-muted">{meta}</span>}

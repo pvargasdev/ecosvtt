@@ -413,6 +413,8 @@ const LightingEditor = forwardRef(({
             const key = e.key.toLowerCase();
             if (key === 'escape') {
                 if (isPlacing) { setTool('select'); setHover(null); return true; }
+                // Desenhando paredes: o 1º Esc termina a parede atual, o 2º sai do desenho.
+                if (tool === 'wall' && !chain) { setTool('select'); setSelection(null); setSnapTarget(null); return true; }
                 if (chain) finishChain();
                 setSelection(null);
                 return true;

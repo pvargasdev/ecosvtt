@@ -4,6 +4,7 @@ import { useTranslation } from '../../i18n';
 import { vertexMap, splitSegment, setSegmentCurve, removeSegment, removeVertex, setSegmentDoor, toggleDoor } from '../../lighting/geometry';
 import { WindowHeader } from '../ui/controls';
 import { WINDOW_CLASS, PANEL_TOP } from '../ui/styles';
+import { useWindowDrag, WindowDragContext } from '../ui/windowDrag';
 
 const ActionButton = ({ icon, label, shortcut, onClick, danger }) => {
     const Icon = icon;
@@ -23,6 +24,7 @@ const ActionButton = ({ icon, label, shortcut, onClick, danger }) => {
 // excluir não dependam de atalhos escondidos.
 const WallPanel = ({ lighting, selection, setLighting, onSelect, onCopy, onClose }) => {
     const t = useTranslation();
+    const drag = useWindowDrag('wallPanel');
     const walls = lighting.walls;
     const isSegment = selection.kind === 'segment';
     const seg = isSegment ? walls.segments.find(s => s.id === selection.id) : null;
@@ -59,9 +61,11 @@ const WallPanel = ({ lighting, selection, setLighting, onSelect, onCopy, onClose
             data-ecos-window="true"
             data-ecos-ui="true"
             className={`absolute ${PANEL_TOP} right-4 z-50 w-72 ${WINDOW_CLASS}`}
+            style={drag.style}
             onMouseDown={e => e.stopPropagation()}
             onWheel={e => e.stopPropagation()}
         >
+            <WindowDragContext.Provider value={drag.handle}>
             <WindowHeader
                 icon={isSegment ? (seg.door ? DoorClosed : Spline) : CircleDot}
                 title={isSegment ? (seg.door ? t('lighting.door.title') : t('lighting.wall.title')) : t('lighting.wall.pointTitle')}
@@ -95,6 +99,7 @@ const WallPanel = ({ lighting, selection, setLighting, onSelect, onCopy, onClose
                     {isSegment ? (seg.door ? t('lighting.door.tip') : t('lighting.wall.tip')) : t('lighting.wall.pointTip')}
                 </p>
             </div>
+            </WindowDragContext.Provider>
         </div>
     );
 };

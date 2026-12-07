@@ -34,7 +34,7 @@ const SoundboardWindow = ({ onClose, containerRef, WindowWrapperComponent, curre
     const Wrapper = WindowWrapperComponent || 'div';
 
     return (
-        <Wrapper containerRef={containerRef}
+        <Wrapper containerRef={containerRef} dragId="soundboard"
             className={`absolute ${WINDOW_TOP} right-4 bottom-4 w-[448px] z-40 flex flex-col overflow-hidden ${WINDOW_CLASS}`}
         >
             <WindowHeader icon={Speaker} title={t('toolbar.soundboard')} onClose={onClose} closeLabel={t('common.close')} />
