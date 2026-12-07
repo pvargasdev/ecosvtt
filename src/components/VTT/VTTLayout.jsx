@@ -282,12 +282,12 @@ const LibraryThumb = React.memo(({ token, onRename, onDelete, moveItem }) => {
                 onMouseLeave={handleMouseLeave}
                 onClick={() => !isRenaming && !isConfirmingDelete && token.onEnter()}
                 className={`
-                    aspect-square rounded-xl border-2 transition duration-200 
+                    aspect-square rounded-xl border transition-colors duration-200 
                     group relative flex flex-col items-center justify-center cursor-pointer h-full w-full select-none
                     ${isDragging ? 'opacity-40 grayscale border-dashed border-white/30 scale-95' : ''} 
                     ${isDragOver && !isDragging
                         ? 'bg-white/10 border-white/30 z-10' 
-                        : 'bg-white/5 border-glass-border hover:border-white' 
+                        : 'bg-white/5 border-glass-border hover:border-white/20' 
                     }
                 `}
             >
@@ -297,9 +297,9 @@ const LibraryThumb = React.memo(({ token, onRename, onDelete, moveItem }) => {
                     size={32} 
                     className={`mb-1 transition-colors duration-200 ${
                         isConfirmingDelete ? 'text-red-400' : 
-                        (isDragOver && !isDragging) ? 'text-neon-green' : 'text-text-secondary'
+                        (isDragOver && !isDragging) ? 'text-text-main' : 'text-text-muted group-hover:text-text-secondary'
                     }`} 
-                    fill={isConfirmingDelete ? "rgba(248, 113, 113, 0.2)" : ((isDragOver && !isDragging) ? "rgba(74, 222, 128, 0.2)" : "rgba(234, 179, 8, 0.2)")}
+                    fill={isConfirmingDelete ? "rgba(248, 113, 113, 0.15)" : "none"}
                 />
                 
                 {isRenaming ? (
@@ -330,9 +330,9 @@ const LibraryThumb = React.memo(({ token, onRename, onDelete, moveItem }) => {
             onDragEnd={handleDragEnd}
             onMouseLeave={handleMouseLeave}
              className={`
-                aspect-square bg-black rounded-xl border-2 overflow-hidden cursor-grab active:cursor-grabbing transition group relative h-full w-full select-none 
+                aspect-square bg-raised rounded-xl border overflow-hidden cursor-grab active:cursor-grabbing transition group relative h-full w-full select-none 
                 ${isDragging ? 'opacity-40 grayscale border-dashed border-white/30 scale-95' : ''}
-                ${isConfirmingDelete ? 'border-red-500' : 'border-glass-border hover:border-white'}
+                ${isConfirmingDelete ? 'border-red-500' : 'border-glass-border hover:border-white/20'}
              `}
         >
             {confirmOverlay}

@@ -1403,11 +1403,6 @@ const Board = ({ showUI }) => {
                 clearAlert={clearAlert}
                 fogControls={activeTool === 'fogOfWar' && displayScene ? {
                     count: (displayScene.fogOfWar || []).length,
-                    canCover: !!lightingMapRect && (hasMapSize || !!displayScene.mapNaturalSize),
-                    onCoverMap: () => {
-                        if (!lightingMapRect) return;
-                        addFogArea(displayScene.id, { x: lightingMapRect.x, y: lightingMapRect.y, width: lightingMapRect.w, height: lightingMapRect.h, color: 'rgba(0, 0, 0, 0.85)' });
-                    },
                     onClearAll: () => {
                         deleteMultipleFogAreas(displayScene.id, (displayScene.fogOfWar || []).map(f => f.id));
                         setSelectedFogIds(new Set());

@@ -386,9 +386,6 @@ lighting.add.wall,Parede,Wall
 lighting.add.wallTitle,Desenhar paredes,Draw walls
 lighting.add.drawingWalls,Desenhando paredes,Drawing walls
 common.done,Concluir,Done
-fog.coverMap,Cobrir o mapa,Cover the map
-fog.coverMapTip,Cobre o mapa inteiro com névoa (Ctrl+Z desfaz),Covers the whole map with fog (Ctrl+Z undoes)
-fog.coverMapNeedsMap,Adicione uma imagem de fundo para cobrir o mapa,Add a background image to cover the map
 fog.clearAll,Remover toda a névoa,Remove all fog
 fog.clearAllTip,Remove todas as áreas de névoa da cena (Ctrl+Z desfaz),Removes every fog area in the scene (Ctrl+Z undoes)
 fog.count,{count} áreas,{count} areas

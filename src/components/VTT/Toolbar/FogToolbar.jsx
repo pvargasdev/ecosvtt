@@ -1,7 +1,7 @@
 import React from 'react';
-import { Square, Eraser } from 'lucide-react';
+import { Eraser } from 'lucide-react';
 import { useTranslation } from '../../../i18n';
-import { TipButton, ToolbarDivider } from './ToolbarParts';
+import { TipButton } from './ToolbarParts';
 
 const ActionButton = ({ icon, label, tip, onClick, disabled }) => {
     const Icon = icon;
@@ -18,14 +18,12 @@ const ActionButton = ({ icon, label, tip, onClick, disabled }) => {
     );
 };
 
-// Barra contextual do modo de névoa: ações sobre a névoa da cena inteira. Cobrir
-// e remover podem ser desfeitos com Ctrl+Z.
-const FogToolbar = ({ count, canCover, onCoverMap, onClearAll }) => {
+// Barra contextual do modo de névoa: ações sobre a névoa da cena inteira
+// (podem ser desfeitas com Ctrl+Z).
+const FogToolbar = ({ count, onClearAll }) => {
     const t = useTranslation();
     return (
         <div className="flex items-center gap-1">
-            <ActionButton icon={Square} label={t('fog.coverMap')} tip={canCover ? t('fog.coverMapTip') : t('fog.coverMapNeedsMap')} onClick={onCoverMap} disabled={!canCover} />
-            <ToolbarDivider />
             <ActionButton icon={Eraser} label={t('fog.clearAll')} tip={t('fog.clearAllTip')} onClick={onClearAll} disabled={!count} />
             <span className="px-2 font-mono text-xs tabular-nums text-text-muted">{t('fog.count', { count })}</span>
         </div>
