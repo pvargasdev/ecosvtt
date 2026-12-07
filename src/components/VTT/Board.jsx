@@ -1178,7 +1178,7 @@ const Board = ({ showUI }) => {
 
   return (
     <div 
-        className={`w-full h-full relative overflow-hidden bg-[#15151a] transition-colors duration-300 touch-none ${
+        className={`w-full h-full relative overflow-hidden bg-ecos-bg transition-colors duration-300 touch-none ${
             interaction.mode === 'PANNING' ? 'cursor-grabbing' :
             activeTool === 'lighting' ? (lightTool === 'select' ? 'cursor-default' : 'cursor-crosshair') :
             activeTool === 'fogOfWar' ? 'cursor-crosshair' :
@@ -1200,7 +1200,7 @@ const Board = ({ showUI }) => {
     >
         <AudioController /> 
 
-        {isGMWindow && <div className="absolute top-4 left-4 z-50 bg-neon-green/20 border border-neon-green px-3 py-1 rounded text-neon-green font-bold font-rajdhani text-sm pointer-events-none select-none uppercase">{t('board.gmView')}</div>}
+        {isGMWindow && <div className="absolute top-4 left-4 z-50 bg-neon-green/20 border border-neon-green px-3 py-1 rounded text-neon-green font-medium text-sm pointer-events-none select-none ">{t('board.gmView')}</div>}
 
         <div className="absolute top-0 left-0 w-full h-full origin-top-left" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}>
             
@@ -1393,6 +1393,7 @@ const Board = ({ showUI }) => {
                     setLighting={commitLighting}
                     onSelect={setLightSelection}
                     onCopy={() => { const data = lightingEditorRef.current?.copySelection(); if (data) pasteClipboard(data, null, { x: 40, y: 40 }); }}
+                    onClose={() => setLightSelection(null)}
                 />
             )}
             {isLightingMode && selectedLight && showUI && (
@@ -1405,11 +1406,13 @@ const Board = ({ showUI }) => {
                         setLightSelection({ kind: 'light', id: copy.id });
                     }}
                     onRemove={() => { commitLighting(l => ({ ...l, lights: l.lights.filter(x => x.id !== selectedLight.id) })); setLightSelection(null); }}
+                    onClose={() => setLightSelection(null)}
                 />
             )}
             {isLightingMode && selectedTokenLight && showUI && (
                 <LightPropertiesPanel
                     attached
+                    onClose={() => setLightSelection({ kind: 'token', id: lightToken.id })}
                     light={selectedTokenLight}
                     onChange={(changes) => updateTokenLight(lightToken.id, selectedTokenLight.type, changes)}
                     onRemove={() => { removeTokenLight(lightToken.id, selectedTokenLight.type); setLightSelection({ kind: 'token', id: lightToken.id }); }}

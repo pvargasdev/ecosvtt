@@ -29,15 +29,15 @@ const SFXGrid = () => {
     return (
         <>
             <div 
-                className="flex flex-col h-full bg-[#0a0a0a] relative"
+                className="flex flex-col h-full bg-surface relative"
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
             >
                 {isDragging && (
-                    <div className="absolute inset-0 z-50 bg-purple-400/10 border-2 border-dashed border-purple-400 flex flex-col items-center justify-center backdrop-blur-sm animate-in fade-in pointer-events-none">
-                        <Upload size={48} className="text-purple-400 mb-2 animate-bounce"/>
-                        <h3 className="text-purple-400 font-bold text-xl font-rajdhani uppercase">{t('soundboard.dropToAddSfx')}</h3>
+                    <div className="absolute inset-0 z-50 bg-white/5 border-2 border-dashed border-white/30 flex flex-col items-center justify-center backdrop-blur-sm animate-in fade-in pointer-events-none">
+                        <Upload size={48} className="text-text-secondary mb-2"/>
+                        <h3 className="text-white font-medium text-lg ">{t('soundboard.dropToAddSfx')}</h3>
                     </div>
                 )}
 
@@ -45,10 +45,10 @@ const SFXGrid = () => {
                     <div className="grid grid-cols-3 gap-3">
                         <div 
                             onClick={() => setIsLibraryOpen(true)}
-                            className="aspect-square rounded-xl border-2 border-dashed border-white/10 flex flex-col items-center justify-center cursor-pointer hover:bg-white/5 hover:border-white/30 transition-all text-text-muted hover:text-white group"
+                            className="aspect-square rounded-xl border-2 border-dashed border-white/10 flex flex-col items-center justify-center cursor-pointer hover:bg-white/5 hover:border-white/30 transition text-text-muted hover:text-white group"
                         >
-                            <Plus size={24} className="mb-1 group-hover:scale-110 transition-transform"/>
-                            <span className="text-[10px] font-bold uppercase">{t('soundboard.add')}</span>
+                            <Plus size={24} className="mb-1 transition-transform"/>
+                            <span className="text-[11px] font-medium ">{t('soundboard.add')}</span>
                         </div>
 
                         {soundboard.sfxGrid.map(sfx => (

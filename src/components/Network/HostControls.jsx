@@ -18,7 +18,7 @@ export const CopyCodeButton = ({ code, className = '' }) => {
 
     return (
         <button onClick={copy} className={`flex items-center gap-2 transition ${className}`} title={t('host.copyCode')}>
-            <span className="font-mono font-bold tracking-widest">{code}</span>
+            <span className="font-mono font-medium ">{code}</span>
             {copied ? <Check size={14} className="text-neon-green" /> : <Copy size={14} className="opacity-60" />}
         </button>
     );
@@ -61,7 +61,7 @@ const HostControls = () => {
         <div className="flex items-center gap-1">
             <div className="flex items-center gap-2 px-2" title={isOnline ? t('host.roomOpen') : t('host.roomConnecting')}>
                 {isOnline ? <Wifi size={14} className="text-neon-blue" /> : <WifiOff size={14} className="text-yellow-400 animate-pulse" />}
-                {roomCode && <CopyCodeButton code={roomCode} className="text-xs text-white hover:text-neon-blue" />}
+                {roomCode && <CopyCodeButton code={roomCode} className="text-xs text-white hover:text-text-main" />}
             </div>
 
             <div className="relative" ref={buttonRef}>
@@ -71,7 +71,7 @@ const HostControls = () => {
                     title={t('host.players')}
                 >
                     <Users size={18} />
-                    <span className="text-xs font-bold">{players.length}</span>
+                    <span className="text-xs font-medium">{players.length}</span>
                 </button>
 
                 {isOpen && createPortal(
@@ -85,13 +85,13 @@ const HostControls = () => {
                         className="w-72 bg-black/90 border border-glass-border backdrop-blur-sm rounded-xl shadow-2xl z-[60] overflow-hidden animate-in fade-in pointer-events-auto cursor-default"
                     >
                         <div className="p-3 border-b border-glass-border bg-white/5 flex justify-between items-center">
-                            <h3 className="font-rajdhani font-bold text-white text-sm flex items-center gap-2"><Users size={14} /> {t('host.players')}</h3>
-                            <span className="text-[10px] text-text-muted font-bold">{players.length}</span>
+                            <h3 className=" font-medium text-white text-sm flex items-center gap-2"><Users size={14} /> {t('host.players')}</h3>
+                            <span className="text-[11px] text-text-muted font-medium">{players.length}</span>
                         </div>
 
                         <div className="max-h-56 overflow-y-auto scrollbar-thin p-2 bg-black/20">
                             {players.length === 0 ? (
-                                <p className="text-xs text-text-muted italic text-center py-4 px-2">{t('host.noPlayers', { code: roomCode })}</p>
+                                <p className="text-xs text-text-muted text-center py-4 px-2">{t('host.noPlayers', { code: roomCode })}</p>
                             ) : players.map(p => (
                                 <div key={p.id} className="flex items-center justify-between px-2 py-2 rounded hover:bg-white/5 group">
                                     <span className="flex items-center gap-2 text-sm text-white truncate">
@@ -121,7 +121,7 @@ const HostControls = () => {
             <button
                 onClick={() => window.dispatchEvent(new CustomEvent('ecos-share-view-request'))}
                 disabled={players.length === 0}
-                className="p-2 rounded hover:bg-white/10 transition text-text-muted hover:text-neon-blue disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-text-muted"
+                className="p-2 rounded hover:bg-white/10 transition text-text-muted hover:text-text-main disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-text-muted"
                 title={t('host.shareView')}
             >
                 <Crosshair size={18} />

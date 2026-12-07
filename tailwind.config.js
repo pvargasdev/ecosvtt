@@ -19,16 +19,22 @@ export default {
         animation: {
           'loading-bar': 'loading-bar 1.5s infinite ease-in-out',
         },
+      // Rampa neutra (grafite) + um acento da marca. As cores neon antigas apontam para
+      // os mesmos valores calmos, para não existir mais de um verde/azul/roxo no app.
       colors: {
-        'ecos-bg': '#0f0f13',
+        'ecos-bg': '#0d0d0f',
+        'surface': '#141417',
+        'raised': '#1b1b1f',
         'glass': 'rgba(255, 255, 255, 0.05)',
-        'glass-border': 'rgba(255, 255, 255, 0.1)',
-        'neon-blue': '#00f3ff',
-        'neon-purple': '#bc13fe',
-        'neon-red': '#ff2a2a',
-        'neon-green': '#00ff9d',
-        'text-main': '#e0e0e0',
-        'text-muted': '#888',
+        'glass-border': 'rgba(255, 255, 255, 0.08)',
+        'accent': '#4ade80',
+        'neon-blue': '#a1a1aa',
+        'neon-purple': '#a1a1aa',
+        'neon-red': '#f87171',
+        'neon-green': '#4ade80',
+        'text-main': '#ededee',
+        'text-secondary': '#a1a1aa',
+        'text-muted': '#71717a',
       },
       fontFamily: {
         rajdhani: ['Rajdhani', 'sans-serif'],

@@ -2,24 +2,26 @@ import React from 'react';
 import { Spline, Minus, Scissors, Trash2, Copy, CircleDot, DoorClosed, DoorOpen, BrickWall } from 'lucide-react';
 import { useTranslation } from '../../i18n';
 import { vertexMap, splitSegment, setSegmentCurve, removeSegment, removeVertex, setSegmentDoor, toggleDoor } from '../../lighting/geometry';
+import { WindowHeader } from '../ui/controls';
+import { WINDOW_CLASS, PANEL_TOP } from '../ui/styles';
 
 const ActionButton = ({ icon, label, shortcut, onClick, danger }) => {
     const Icon = icon;
     return (
     <button
         onClick={onClick}
-        className={`w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs transition ${danger ? 'text-red-400 hover:bg-red-500/15' : 'text-gray-300 hover:bg-white/10 hover:text-white'}`}
+        className={`flex h-8 w-full items-center gap-2 rounded-md px-2 text-xs transition-colors ${danger ? 'text-red-400 hover:bg-red-500/10' : 'text-text-secondary hover:bg-white/5 hover:text-text-main'}`}
     >
-        <Icon size={14} className="shrink-0" />
+        <Icon size={16} className="shrink-0" />
         <span className="flex-1 text-left">{label}</span>
-        {shortcut && <kbd className="rounded border border-white/15 bg-white/10 px-1 font-mono text-[10px] text-gray-400">{shortcut}</kbd>}
+        {shortcut && <kbd className="rounded border border-white/15 bg-white/5 px-1 font-mono text-[11px] text-text-muted">{shortcut}</kbd>}
     </button>
     );
 };
 
 // Ações da parede ou do ponto selecionado, para que curvar, endireitar, dividir e
 // excluir não dependam de atalhos escondidos.
-const WallPanel = ({ lighting, selection, setLighting, onSelect, onCopy }) => {
+const WallPanel = ({ lighting, selection, setLighting, onSelect, onCopy, onClose }) => {
     const t = useTranslation();
     const walls = lighting.walls;
     const isSegment = selection.kind === 'segment';
@@ -56,22 +58,20 @@ const WallPanel = ({ lighting, selection, setLighting, onSelect, onCopy }) => {
         <div
             data-ecos-window="true"
             data-ecos-ui="true"
-            className="absolute top-[8.75rem] right-4 w-64 bg-black/90 border border-glass-border backdrop-blur-sm rounded-xl shadow-2xl z-50 pointer-events-auto cursor-default animate-in fade-in"
+            className={`absolute ${PANEL_TOP} right-4 z-50 w-72 ${WINDOW_CLASS}`}
             onMouseDown={e => e.stopPropagation()}
             onWheel={e => e.stopPropagation()}
         >
-            <div className="p-3 border-b border-glass-border bg-white/5 rounded-t-xl flex items-center gap-2">
-                {isSegment
-                    ? (seg.door ? <DoorClosed size={16} className="text-amber-400" /> : <Spline size={16} className="text-cyan-400" />)
-                    : <CircleDot size={16} className="text-cyan-400" />}
-                <h3 className="font-rajdhani font-bold text-white">{isSegment ? (seg.door ? t('lighting.door.title') : t('lighting.wall.title')) : t('lighting.wall.pointTitle')}</h3>
-                <span className="ml-auto text-[10px] font-bold uppercase text-text-muted">
-                    {isSegment
-                        ? (seg.door ? (seg.open ? t('lighting.door.isOpen') : t('lighting.door.isClosed')) : (seg.c ? t('lighting.wall.curved') : t('lighting.wall.straight')))
-                        : t('lighting.wall.links', { count: linkedCount })}
-                </span>
-            </div>
-            <div className="p-2 space-y-0.5 bg-black/20 rounded-b-xl">
+            <WindowHeader
+                icon={isSegment ? (seg.door ? DoorClosed : Spline) : CircleDot}
+                title={isSegment ? (seg.door ? t('lighting.door.title') : t('lighting.wall.title')) : t('lighting.wall.pointTitle')}
+                meta={isSegment
+                    ? (seg.door ? (seg.open ? t('lighting.door.isOpen') : t('lighting.door.isClosed')) : (seg.c ? t('lighting.wall.curved') : t('lighting.wall.straight')))
+                    : t('lighting.wall.links', { count: linkedCount })}
+                onClose={onClose}
+                closeLabel={t('common.close')}
+            />
+            <div className="space-y-1 p-2">
                 {isSegment && (
                     <>
                         {seg.door ? (
@@ -82,7 +82,7 @@ const WallPanel = ({ lighting, selection, setLighting, onSelect, onCopy }) => {
                         ) : (
                             <ActionButton icon={DoorClosed} label={t('lighting.door.make')} onClick={() => setDoor(true)} />
                         )}
-                        <div className="my-1 h-px bg-white/5" />
+                        <div className="mx-2 my-1 h-px bg-white/5" />
                         {seg.c
                             ? <ActionButton icon={Minus} label={t('lighting.wall.straighten')} onClick={straighten} />
                             : <ActionButton icon={Spline} label={t('lighting.wall.curve')} onClick={curve} />}
@@ -91,7 +91,7 @@ const WallPanel = ({ lighting, selection, setLighting, onSelect, onCopy }) => {
                     </>
                 )}
                 <ActionButton icon={Trash2} label={isSegment ? t('lighting.wall.delete') : t('lighting.wall.deletePoint')} shortcut="Del" onClick={remove} danger />
-                <p className="px-3 pt-2 pb-1 text-[10px] leading-relaxed text-text-muted">
+                <p className="px-2 pb-1 pt-2 text-xs leading-relaxed text-text-muted">
                     {isSegment ? (seg.door ? t('lighting.door.tip') : t('lighting.wall.tip')) : t('lighting.wall.pointTip')}
                 </p>
             </div>

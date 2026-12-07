@@ -68,7 +68,7 @@ const TrackItem = ({ track, isCurrent, isPlaying, isDeleting, onDeleteClick, onP
             <div className={`${rowHeightClass} rounded bg-red-900/30 border border-red-500/50 flex justify-between items-center animate-in fade-in select-none`}>
                 <div className="flex items-center gap-2 min-w-0">
                     <Trash2 size={14} className="text-red-500 shrink-0" />
-                    <span className="text-white text-xs font-bold truncate">
+                    <span className="text-white text-xs font-medium truncate">
                         Excluir {isFolder ? 'pasta' : 'faixa'}?
                     </span>
                 </div>
@@ -97,7 +97,7 @@ const TrackItem = ({ track, isCurrent, isPlaying, isDeleting, onDeleteClick, onP
             <div className={`${rowHeightClass} rounded bg-white/10 border border-white/30 flex justify-between items-center animate-in fade-in select-none`}>
                 <input 
                     autoFocus
-                    className="bg-transparent border-none outline-none text-white text-sm font-bold w-full min-w-0 placeholder-text-muted"
+                    className="bg-transparent border-none outline-none text-white text-sm font-medium w-full min-w-0 placeholder-text-muted"
                     value={renameVal}
                     onChange={(e) => setRenameVal(e.target.value)}
                     onKeyDown={(e) => {
@@ -116,7 +116,7 @@ const TrackItem = ({ track, isCurrent, isPlaying, isDeleting, onDeleteClick, onP
                     </button>
                     <button 
                         onClick={(e) => { e.stopPropagation(); handleRenameSubmit(); }} 
-                        className="p-1.5 rounded bg-pink-500 hover:bg-white text-black flex items-center transition-colors"
+                        className="p-1.5 rounded bg-white hover:bg-white/90 text-black flex items-center transition-colors"
                         title={t('common.save')}
                     >
                         <Check size={14}/>
@@ -139,11 +139,11 @@ const TrackItem = ({ track, isCurrent, isPlaying, isDeleting, onDeleteClick, onP
                 else if (!isMissing) onPlayClick({ ...track, isPlaying: true }, playlistId);
             }}
             className={`
-                ${rowHeightClass} flex items-center cursor-pointer border-l-2 group rounded select-none relative gap-2 transition-all
+                ${rowHeightClass} flex items-center cursor-pointer border-l-2 group rounded select-none relative gap-2 transition
                 ${isDragOver 
-                    ? 'bg-pink-500/20 border-pink-500 scale-[1.01] z-10 shadow-[0_0_10px_rgba(236,72,153,0.2)]' 
+                    ? 'bg-white/10 border-white/30 z-10' 
                     : isCurrent 
-                        ? 'border-pink-500 bg-white/5' 
+                        ? 'border-white/30 bg-white/5' 
                         : 'border-transparent hover:bg-white/5 hover:border-white/20'
                 }
                 ${isMissing ? 'opacity-60 bg-red-900/10' : ''}
@@ -152,14 +152,14 @@ const TrackItem = ({ track, isCurrent, isPlaying, isDeleting, onDeleteClick, onP
 
             <div className="w-5 flex justify-center shrink-0">
                 {isFolder ? (
-                    <Folder size={18} className={`${isDragOver ? 'text-pink-300 scale-110' : 'text-pink-500'}`} fill={isDragOver ? "currentColor" : "none"}/>
+                    <Folder size={18} className={`${isDragOver ? 'text-white' : 'text-text-secondary'}`} fill={isDragOver ? "currentColor" : "none"}/>
                 ) : isMissing ? (
                     <Link2Off size={16} className="text-red-500" />
                 ) : isPlaying ? (
                     <div className="flex gap-[2px] h-3 items-end">
-                        <div className="w-[2px] bg-pink-400 animate-[bounce_1s_infinite] h-2"></div>
-                        <div className="w-[2px] bg-pink-400 animate-[bounce_1.2s_infinite] h-3"></div>
-                        <div className="w-[2px] bg-pink-400 animate-[bounce_0.8s_infinite] h-1"></div>
+                        <div className="w-[2px] bg-accent animate-[bounce_1s_infinite] h-2"></div>
+                        <div className="w-[2px] bg-accent animate-[bounce_1.2s_infinite] h-3"></div>
+                        <div className="w-[2px] bg-accent animate-[bounce_0.8s_infinite] h-1"></div>
                     </div>
                 ) : (
                     <Music size={14} className="text-text-muted group-hover:text-white"/>
@@ -167,7 +167,7 @@ const TrackItem = ({ track, isCurrent, isPlaying, isDeleting, onDeleteClick, onP
             </div>
 
             <div className={`flex flex-col min-w-0 flex-1 justify-center ${isFolder ? 'pr-16' : ''}`}>
-                <span className={`text-sm font-medium truncate leading-tight ${isCurrent && !isFolder ? 'text-pink-400' : 'text-gray-300 group-hover:text-white'} ${isFolder ? 'font-bold text-white' : ''}`}>
+                <span className={`text-sm font-medium truncate leading-tight ${isCurrent && !isFolder ? 'text-accent' : 'text-text-secondary group-hover:text-white'} ${isFolder ? 'font-medium text-white' : ''}`}>
                     {track.title}
                 </span>
             </div>
@@ -182,7 +182,7 @@ const TrackItem = ({ track, isCurrent, isPlaying, isDeleting, onDeleteClick, onP
                 {isFolder && (
                     <button 
                         onClick={(e) => { e.stopPropagation(); setIsRenaming(true); }}
-                        className="p-1.5 text-text-muted hover:text-pink-400 hover:bg-white/10 rounded-md transition-colors"
+                        className="p-1.5 text-text-muted hover:text-white hover:bg-white/10 rounded-md transition-colors"
                         title={t('soundboard.renameFolder')}
                     >
                         <Edit2 size={14} />
@@ -293,22 +293,22 @@ const PlaylistView = ({ currentFolderId, setCurrentFolderId }) => {
     return (
         <>
             <div className="flex flex-col h-full overflow-hidden" onClick={() => setDeletingId(null)}>
-                <div className="flex flex-col border-b border-white/5 bg-white/5 shrink-0">
+                <div className="flex flex-col border-b border-white/5 shrink-0">
                     <div className="p-4 pb-2 flex justify-between items-center">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-gradient-to-br from-pink-500/50 to-black rounded flex items-center justify-center shadow-lg">
+                            <div className="w-10 h-10 bg-white/5 border border-white/10 rounded flex items-center justify-center">
                                 <Music size={20} className="text-white/50" />
                             </div>
                             <div>
-                                <h3 className="font-rajdhani font-bold text-lg text-white leading-none">{t('soundboard.soundtrack')}</h3>
-                                <p className="text-[10px] text-text-muted mt-0.5">{activePlaylist.tracks.length} itens</p>
+                                <h3 className="text-sm font-medium text-text-main leading-none">{t('soundboard.soundtrack')}</h3>
+                                <p className="mt-1 text-xs text-text-muted">{t('soundboard.itemCount', { count: activePlaylist.tracks.length })}</p>
                             </div>
                         </div>
                         
                         <div className="flex gap-1">
                             <button 
                                 onClick={(e) => { e.stopPropagation(); handleCreateFolder(); }}
-                                className="px-2 py-1.5 bg-white/5 text-pink-300 border border-white/10 rounded hover:bg-white/10 hover:text-white transition flex items-center gap-2 text-xs font-bold"
+                                className="px-2 py-1.5 bg-white/5 text-text-secondary border border-white/10 rounded hover:bg-white/10 hover:text-white transition flex items-center gap-2 text-xs font-medium"
                                 title={t('common.newFolder')}
                             >
                                 <FolderPlus size={14} />
@@ -316,10 +316,10 @@ const PlaylistView = ({ currentFolderId, setCurrentFolderId }) => {
                             <button 
                                 onClick={(e) => { e.stopPropagation(); setIsLibraryOpen(true); }}
                                 disabled={isUploading}
-                                className={`px-3 py-1.5 bg-pink-500/10 text-pink-300 border border-pink-500 rounded hover:bg-pink-500 hover:text-black transition flex items-center gap-2 text-xs font-bold ${isUploading ? 'opacity-50 cursor-wait' : ''}`}
+                                className={`px-3 py-1.5 bg-white/5 text-white border border-white/10 rounded hover:bg-white/10 transition flex items-center gap-2 text-xs font-medium ${isUploading ? 'opacity-50 cursor-wait' : ''}`}
                             >
                                 {isUploading ? <Loader2 size={14} className="animate-spin"/> : <Plus size={14} />} 
-                                {isUploading ? '...' : 'ADICIONAR'}
+                                {isUploading ? t('common.loading') : t('soundboard.add')}
                             </button>
                         </div>
                     </div>
@@ -332,7 +332,7 @@ const PlaylistView = ({ currentFolderId, setCurrentFolderId }) => {
                             <input 
                                 type="text"
                                 placeholder={t('soundboard.searchTrack')}
-                                className="block w-full pl-9 pr-8 py-1.5 bg-black/40 border border-white/10 rounded-lg text-xs text-white placeholder-text-muted focus:border-pink-400/50 focus:bg-black/60 focus:ring-1 focus:ring-pink-400/20 outline-none transition-all"
+                                className="block w-full pl-9 pr-8 py-1.5 bg-black/40 border border-white/10 rounded-lg text-xs text-white placeholder-text-muted focus:border-white/30 focus:bg-black/60 focus:ring-1 focus:ring-white/10 outline-none transition"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                             />
@@ -350,7 +350,7 @@ const PlaylistView = ({ currentFolderId, setCurrentFolderId }) => {
                         border-b shrink-0 z-10 flex items-center px-2 gap-2 text-xs relative overflow-hidden
                         ${showBreadcrumb ? 'max-h-12 opacity-100 py-2 translate-y-0' : 'max-h-0 opacity-0 py-0 -translate-y-2 pointer-events-none'}
                         ${isBreadcrumbActive 
-                            ? 'bg-pink-500/20 border-pink-500 shadow-[inset_0_0_10px_rgba(236,72,153,0.3)]' 
+                            ? 'bg-white/10 border-white/30' 
                             : 'bg-black/40 border-white/5'
                         }
                     `}
@@ -363,9 +363,9 @@ const PlaylistView = ({ currentFolderId, setCurrentFolderId }) => {
                     onDrop={handleDropOnBreadcrumb}
                 >
                     <div className={`absolute inset-0 flex items-center justify-center bg-black/80 backdrop-blur-[1px] z-30 transition-opacity duration-200 pointer-events-none ${isBreadcrumbActive ? 'opacity-100' : 'opacity-0'}`}>
-                        <div className="flex items-center gap-2 text-pink-400 font-bold animate-pulse">
+                        <div className="flex items-center gap-2 text-text-secondary font-medium">
                             <CornerLeftUp size={18} strokeWidth={3} />
-                            <span className="uppercase tracking-widest text-[10px]">{t('common.moveToParentFolder')}</span>
+                            <span className=" text-[11px]">{t('common.moveToParentFolder')}</span>
                         </div>
                     </div>
 
@@ -380,8 +380,8 @@ const PlaylistView = ({ currentFolderId, setCurrentFolderId }) => {
                         <CornerLeftUp size={14}/>
                     </button>
                     <div className="flex-1 min-w-0 z-10">
-                        <div className="text-[10px] text-pink-500 uppercase font-bold leading-none mb-0.5">{t('common.currentFolder')}</div>
-                        <div className="font-mono text-white truncate leading-none font-bold">{currentFolderName}</div>
+                        <div className="text-[11px] text-accent font-medium leading-none mb-0.5">{t('common.currentFolder')}</div>
+                        <div className="font-mono text-white truncate leading-none font-medium">{currentFolderName}</div>
                     </div>
                 </div>
 

@@ -12,7 +12,6 @@ import { CopyCodeButton } from '../Network/HostControls';
 import NetworkCompatibility from '../Network/NetworkCompatibility';
 import Logo from '../../assets/logo2.png'; 
 
-const NEON_COLOR = "text-neon-green"; 
 const TRANSITION_DURATION = 600;
 
 const InternalAlert = ({ message, clearAlert }) => {
@@ -33,20 +32,13 @@ const InternalAlert = ({ message, clearAlert }) => {
     if (!message) return null;
     return (
         <div className="absolute bottom-12 left-0 w-full flex justify-center z-[100] pointer-events-none">
-            <div 
-                className={`
-                    pointer-events-auto flex items-center gap-3 p-3 px-4
-                    bg-[#18181b] border border-neon-green/30 rounded shadow-2xl 
-                    text-sm text-white cursor-default
-                    transition-all duration-300 ease-in-out
-                    ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}
-                `}
-                style={{ borderColor: `${NEON_COLOR}40` }}
+            <div
+                className={`pointer-events-auto flex items-center gap-3 rounded-xl border border-glass-border bg-raised px-4 py-3 shadow-2xl cursor-default transition-[opacity,transform] duration-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
                 onTransitionEnd={() => { if (!isVisible) { clearAlert(); } }}
             >
-                <AlertTriangle size={16} className="text-neon-green shrink-0"/>
-                <span className='font-medium tracking-wide text-xs uppercase'>{message}</span>
-                <button onClick={handleClose} className="text-gray-500 hover:text-white shrink-0 ml-4"><X size={14}/></button>
+                <AlertTriangle size={16} className="text-yellow-400 shrink-0"/>
+                <span className="text-sm text-text-main">{message}</span>
+                <button onClick={handleClose} className="ml-2 shrink-0 text-text-muted hover:text-text-main"><X size={16}/></button>
             </div>
         </div>
     );
@@ -135,20 +127,19 @@ const MainMenu = () => {
 
     if (isGMWindow) {
         return (
-            <div className="w-full h-full bg-[#09090b] flex flex-col items-center justify-center text-white overflow-hidden relative font-inter select-none animate-in fade-in duration-1000">
+            <div className="w-full h-full bg-surface flex flex-col items-center justify-center text-white overflow-hidden relative font-inter select-none animate-in fade-in duration-1000">
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_#1f1f23_0%,_#000000_100%)] opacity-100 pointer-events-none" />
                 
                 <div className="relative z-10 flex flex-col items-center animate-in fade-in zoom-in-95 duration-500">
-                    <div className="w-32 h-32 rounded-3xl border border-white/5 bg-white/[0.02] flex items-center justify-center mb-8 shadow-2xl relative group">
-                        <Monitor size={48} className="text-gray-200 opacity-80 group-hover:opacity-100 transition-opacity" strokeWidth={1} />
-                        <div className="absolute top-5 right-5 w-1.5 h-1.5 rounded-full bg-neon-green shadow-[0_0_8px_#39ff14] animate-pulse" />
+                    <div className="w-32 h-32 rounded-xl border border-white/5 bg-white/[0.02] flex items-center justify-center mb-8 shadow-2xl relative group">
+                        <Monitor size={48} className="text-text-main opacity-80 group-hover:opacity-100 transition-opacity" strokeWidth={1} />
                     </div>
-                    <h1 className="text-3xl font-rajdhani font-bold text-white tracking-[0.3em] uppercase mb-4 opacity-90">
+                    <h1 className="text-3xl font-rajdhani font-medium text-white mb-4 opacity-90">
                         {t('mainMenu.gmScreenTitle')}
                     </h1>
                     <div className="flex items-center gap-3 px-5 py-2 rounded-full border border-white/5 bg-white/[0.02]">
                         <div className="w-1 h-1 rounded-full bg-gray-500" />
-                        <p className="text-gray-500 text-[10px] font-bold uppercase tracking-widest">
+                        <p className="text-text-muted text-[11px] font-medium ">
                             {t('mainMenu.gmWaiting')}
                         </p>
                     </div>
@@ -157,7 +148,7 @@ const MainMenu = () => {
                 <div className="absolute bottom-6 right-8 z-20">
                     <button 
                         onClick={toggleFullscreen} 
-                        className="p-2 rounded text-gray-600 hover:text-white hover:bg-white/5 transition flex items-center gap-2" 
+                        className="p-2 rounded text-text-muted hover:text-white hover:bg-white/5 transition flex items-center gap-2" 
                         title={t('mainMenu.fullscreen')}
                     >
                         <Maximize size={14}/>
@@ -212,7 +203,7 @@ const MainMenu = () => {
 
     return (
         <div
-            className="w-full h-full bg-[#09090b] text-white overflow-hidden flex flex-col relative z-50 font-inter animate-in fade-in duration-700 ease-out"
+            className="w-full h-full bg-surface text-white overflow-hidden flex flex-col relative z-50 font-inter animate-in fade-in duration-700 ease-out"
             onDragOver={(e) => { if (fileMode && e.dataTransfer?.types?.includes('Files')) { e.preventDefault(); setIsDraggingFile(true); } }}
             onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setIsDraggingFile(false); }}
             onDrop={handleFileDrop}
@@ -225,8 +216,8 @@ const MainMenu = () => {
                 <div
                     className={`absolute inset-0 z-[90] pointer-events-none flex items-center justify-center transition-opacity duration-200 ${isDraggingFile ? 'opacity-100' : 'opacity-0'}`}
                 >
-                    <div className="absolute inset-4 rounded-2xl border-2 border-dashed border-neon-green/60 bg-neon-green/5" />
-                    <span className="relative font-rajdhani font-bold text-2xl uppercase tracking-widest text-neon-green">{t('files.dropToOpen')}</span>
+                    <div className="absolute inset-4 rounded-xl border-2 border-dashed border-white/30 bg-white/5" />
+                    <span className="relative text-xl font-medium text-text-main">{t('files.dropToOpen')}</span>
                 </div>
             )}
 
@@ -240,16 +231,16 @@ const MainMenu = () => {
 
             <div className="relative z-10 px-8 py-8 flex items-center justify-between shrink-0">
                 <div className="flex items-center gap-6">
-                    <img src={Logo} alt="Logo" className="h-8 opacity-100 drop-shadow-lg" />
+                    <img src={Logo} alt="EcosVTT" className="h-8" />
                 </div>
 
                 <div className="flex items-center gap-4">
                     <div className="relative group">
-                        <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 group-hover:text-white transition-colors"/>
+                        <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted group-hover:text-white transition-colors"/>
                         <input 
                             type="text" 
                             placeholder={t('common.searchPlaceholder')} 
-                            className="bg-transparent border border-white/5 rounded-full h-9 pl-10 pr-4 text-xs text-white outline-none w-56 transition-all focus:w-72 focus:bg-white/5 hover:border-white/10 placeholder-gray-600 focus:border-neon-green"
+                            className="bg-transparent border border-white/5 rounded-lg h-9 pl-10 pr-4 text-xs text-white outline-none w-56 transition focus:w-72 focus:bg-white/5 hover:border-white/10 placeholder-text-muted focus:border-white/30"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
@@ -260,58 +251,58 @@ const MainMenu = () => {
                     {window.electron && (
                         <button 
                             onClick={() => window.electron.openGMWindow()} 
-                            className={`h-9 px-3 rounded flex items-center gap-2 text-xs font-bold transition-all border border-transparent ${isGMWindowOpen ? 'bg-white/5 text-neon-green' : 'text-gray-500 hover:text-white hover:bg-white/5'}`}
+                            className={`h-9 px-3 rounded flex items-center gap-2 text-xs font-medium transition border border-transparent ${isGMWindowOpen ? 'bg-white/5 text-text-main' : 'text-text-muted hover:text-white hover:bg-white/5'}`}
                             title={isGMWindowOpen ? t('mainMenu.gmWindowOpen') : t('mainMenu.openGmWindow')}
                         >
                             <Monitor size={16} />
-                            <span className="hidden xl:inline uppercase">{t('mainMenu.gmScreenButton')}</span>
+                            <span className="hidden xl:inline ">{t('mainMenu.gmScreenButton')}</span>
                         </button>
                     )}
 
                     <button
                         onClick={() => (fileMode ? handleOpenFile() : importRef.current?.click())}
                         title={fileMode ? t('files.openFileTitle') : undefined}
-                        className="flex items-center gap-2 h-9 px-4 rounded text-xs font-bold text-gray-500 hover:text-white hover:bg-white/5 transition-all"
+                        className="flex items-center gap-2 h-9 px-4 rounded text-xs font-medium text-text-muted hover:text-white hover:bg-white/5 transition"
                     >
-                        {importing ? <Loader2 size={14} className="animate-spin text-neon-green"/> : <Import size={14}/>}
-                        <span className="uppercase">{fileMode ? t('files.openFile') : t('mainMenu.import')}</span>
+                        {importing ? <Loader2 size={14} className="animate-spin"/> : <Import size={14}/>}
+                        <span className="">{fileMode ? t('files.openFile') : t('mainMenu.import')}</span>
                     </button>
                     <input ref={importRef} type="file" className="hidden" accept=".zip" onChange={handleImport} />
 
                     <button 
                         onClick={() => setIsCreating(true)}
-                        className="flex items-center gap-2 h-9 px-5 bg-neon-green text-black rounded text-xs font-bold hover:bg-white active:scale-95 transition-all shadow-[0_0_15px_rgba(57,255,20,0.1)]"
+                        className="flex items-center gap-2 h-9 px-5 bg-white text-black rounded text-xs font-medium hover:bg-white/90 active:scale-95 transition"
                     >
-                        <Plus size={16} strokeWidth={3} />
-                        <span className="uppercase">{t('mainMenu.newAdventure')}</span>
+                        <Plus size={16} />
+                        <span className="">{t('mainMenu.newAdventure')}</span>
                     </button>
                 </div>
             </div>
 
             {network.isHost && (
                 <div className="relative z-10 mx-8 mb-2 shrink-0 animate-in fade-in slide-in-from-top-2 duration-500">
-                    <div className={`flex flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3 rounded-xl border ${network.status === 'error' ? 'border-red-500/40 bg-red-500/5' : 'border-neon-blue/30 bg-neon-blue/5'}`}>
+                    <div className={`flex flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3 rounded-xl border ${network.status === 'error' ? 'border-red-500/40 bg-red-500/5' : 'border-glass-border bg-white/[0.03]'}`}>
                         {network.status === 'error' ? (
                             <>
-                                <span className="flex items-center gap-2 text-xs text-red-300 font-bold"><WifiOff size={16} /> {t(`network.errors.${network.error || 'server'}`)}</span>
-                                <button onClick={network.startHosting} className="flex items-center gap-1.5 text-xs font-bold text-white hover:text-neon-blue transition uppercase tracking-wider"><RotateCcw size={14} /> {t('host.retry')}</button>
+                                <span className="flex items-center gap-2 text-xs text-red-300 font-medium"><WifiOff size={16} /> {t(`network.errors.${network.error || 'server'}`)}</span>
+                                <button onClick={network.startHosting} className="flex items-center gap-1.5 text-xs font-medium text-white hover:text-text-main transition "><RotateCcw size={14} /> {t('host.retry')}</button>
                             </>
                         ) : network.status !== 'open' ? (
-                            <span className="flex items-center gap-2 text-xs text-gray-300 font-bold"><Loader2 size={16} className="animate-spin text-neon-blue" /> {t('host.opening')}</span>
+                            <span className="flex items-center gap-2 text-xs text-text-secondary font-medium"><Loader2 size={16} className="animate-spin" /> {t('host.opening')}</span>
                         ) : (
                             <>
-                                <span className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-neon-blue"><Wifi size={16} /> {t('host.roomOpen')}</span>
-                                <span className="flex items-center gap-2 text-xs text-gray-400">
+                                <span className="flex items-center gap-2 text-xs font-medium text-accent"><Wifi size={16} /> {t('host.roomOpen')}</span>
+                                <span className="flex items-center gap-2 text-xs text-text-secondary">
                                     {t('host.codeLabel')}
-                                    <CopyCodeButton code={network.roomCode} className="text-lg text-white hover:text-neon-blue" />
+                                    <CopyCodeButton code={network.roomCode} className="text-lg text-white hover:text-text-main" />
                                 </span>
-                                <span className="flex items-center gap-2 text-xs text-gray-400" title={network.players.map(p => p.name).join(', ')}>
+                                <span className="flex items-center gap-2 text-xs text-text-secondary" title={network.players.map(p => p.name).join(', ')}>
                                     <Users size={14} /> {t('host.playersConnected', { count: network.players.length })}
                                 </span>
-                                <span className="text-xs text-gray-500 hidden lg:inline">{t('host.chooseAdventure')}</span>
+                                <span className="text-xs text-text-muted hidden lg:inline">{t('host.chooseAdventure')}</span>
                             </>
                         )}
-                        <button onClick={network.backToStart} className="ml-auto flex items-center gap-1.5 text-xs font-bold text-gray-400 hover:text-red-400 transition uppercase tracking-wider">
+                        <button onClick={network.backToStart} className="ml-auto flex items-center gap-1.5 text-xs font-medium text-text-secondary hover:text-red-400 transition ">
                             <Power size={14} /> {t('host.closeRoom')}
                         </button>
                     </div>
@@ -323,19 +314,19 @@ const MainMenu = () => {
                 
                 {isCreating && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-                        <div className="bg-[#121214] border border-white/10 p-8 rounded-2xl shadow-2xl w-full max-w-md" onClick={e => e.stopPropagation()}>
-                            <h2 className="text-xl font-rajdhani font-bold text-white mb-6 uppercase tracking-wider">{t('mainMenu.createTitle')}</h2>
+                        <div className="bg-ecos-bg border border-white/10 p-8 rounded-xl shadow-2xl w-full max-w-md" onClick={e => e.stopPropagation()}>
+                            <h2 className="text-xl font-medium text-white mb-6 ">{t('mainMenu.createTitle')}</h2>
                             <input 
                                 autoFocus
-                                className="w-full bg-black/40 border-b border-white/20 py-2 px-3 text-white outline-none focus:border-neon-green transition-colors mb-8 text-lg font-rajdhani font-bold placeholder-white/10"
+                                className="w-full bg-black/40 border-b border-white/20 py-2 px-3 text-white outline-none focus:border-white/30 transition-colors mb-8 text-lg font-medium placeholder-white/10"
                                 placeholder={t('mainMenu.adventureNamePlaceholder')}
                                 value={newAdvName}
                                 onChange={e => setNewAdvName(e.target.value)}
                                 onKeyDown={e => { if (e.key === 'Enter') handleCreate(); if (e.key === 'Escape') setIsCreating(false); }}
                             />
                             <div className="flex gap-4">
-                                <button onClick={() => setIsCreating(false)} className="flex-1 py-3 rounded text-gray-500 hover:text-white transition font-bold text-xs uppercase tracking-wider hover:bg-white/5">{t('common.cancel')}</button>
-                                <button onClick={handleCreate} className="flex-1 py-3 bg-neon-green rounded text-black font-bold hover:bg-white transition text-xs uppercase tracking-widest shadow-lg">{t('common.create')}</button>
+                                <button onClick={() => setIsCreating(false)} className="flex-1 py-3 rounded text-text-muted hover:text-white transition font-medium text-xs hover:bg-white/5">{t('common.cancel')}</button>
+                                <button onClick={handleCreate} className="flex-1 py-3 bg-white rounded-lg text-black font-medium hover:bg-white/90 transition-colors text-xs">{t('common.create')}</button>
                             </div>
                         </div>
                     </div>
@@ -344,17 +335,17 @@ const MainMenu = () => {
                 {confirmDelete && (
                      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm pointer-events-auto animate-in fade-in duration-200" onMouseDown={(e) => { e.stopPropagation(); setConfirmDelete(null); }}>
                         <div className="bg-ecos-bg border border-glass-border p-6 rounded-xl shadow-2xl max-w-sm w-full mx-4" onMouseDown={(e) => e.stopPropagation()}>
-                            <h3 className="text-xl font-bold text-white mb-2">{fileMode ? t('files.removeTitle') : t('mainMenu.deleteTitle')}</h3>
+                            <h3 className="text-xl font-medium text-white mb-2">{fileMode ? t('files.removeTitle') : t('mainMenu.deleteTitle')}</h3>
                             <p className="text-text-muted mb-4">{fileMode ? t('files.removeMessage') : t('mainMenu.deleteMessage')}</p>
                             {fileMode && !library.find(e => e.id === confirmDelete)?.missing && (
-                                <label className="flex items-center gap-2 text-sm text-gray-300 mb-6 cursor-pointer select-none">
+                                <label className="flex items-center gap-2 text-sm text-text-secondary mb-6 cursor-pointer select-none">
                                     <input type="checkbox" checked={trashFile} onChange={e => setTrashFile(e.target.checked)} className="accent-red-500 w-4 h-4" />
                                     {t('files.alsoTrash')}
                                 </label>
                             )}
                             <div className="flex gap-3">
                                 <button onClick={() => setConfirmDelete(null)} className="flex-1 py-2 bg-glass rounded text-white hover:bg-white/10 transition-colors">{t('common.cancel')}</button>
-                                <button onClick={() => { deleteAdventure(confirmDelete, trashFile); setConfirmDelete(null); setTrashFile(false); }} className="flex-1 py-2 bg-red-600 rounded text-white font-bold hover:bg-red-500 transition-colors">{t('common.confirm')}</button>
+                                <button onClick={() => { deleteAdventure(confirmDelete, trashFile); setConfirmDelete(null); setTrashFile(false); }} className="flex-1 py-2 bg-red-600 rounded text-white font-medium hover:bg-red-500 transition-colors">{t('common.confirm')}</button>
                             </div>
                         </div>
                     </div>
@@ -364,12 +355,12 @@ const MainMenu = () => {
                     
                     <div 
                         onClick={() => setIsCreating(true)}
-                        className="group relative aspect-[3/4] rounded-xl border border-dashed border-white/10 flex flex-col items-center justify-center cursor-pointer transition-all duration-300 hover:border-neon-green/50 hover:bg-white/[0.02] hover:-translate-y-1 hover:shadow-[0_0_25px_rgba(57,255,20,0.05)]"
+                        className="group relative aspect-[3/4] rounded-xl border border-dashed border-white/10 flex flex-col items-center justify-center cursor-pointer transition duration-300 hover:border-neon-green/50 hover:bg-white/[0.02] hover:-translate-y-1"
                     >
-                        <div className="w-16 h-16 rounded-full flex items-center justify-center mb-6 border border-white/5 bg-white/[0.03] group-hover:bg-neon-green group-hover:border-neon-green group-hover:scale-110 transition-all duration-500 shadow-xl">
-                            <Plus size={28} className="text-gray-600 group-hover:text-black transition-colors duration-300" strokeWidth={2.5} />
+                        <div className="w-16 h-16 rounded-full flex items-center justify-center mb-6 border border-white/5 bg-white/[0.03] group-hover:bg-white/10 group-hover:border-white/20 transition duration-500 shadow-xl">
+                            <Plus size={28} className="text-text-muted group-hover:text-black transition-colors duration-300" strokeWidth={2.5} />
                         </div>
-                        <span className="font-rajdhani font-bold text-gray-600 group-hover:text-white transition-colors duration-300 tracking-[0.2em] uppercase text-xs">
+                        <span className=" font-medium text-text-muted group-hover:text-white transition-colors duration-300 text-xs">
                             {t('mainMenu.newAdventure')}
                         </span>
                     </div>
@@ -392,28 +383,28 @@ const MainMenu = () => {
                 </div>
             </div>
 
-            <div className="relative z-10 px-8 py-6 flex items-center justify-between shrink-0 text-xs text-gray-600">
+            <div className="relative z-10 px-8 py-6 flex items-center justify-between shrink-0 text-xs text-text-muted">
                  <div className="flex items-center gap-2 select-none">
                     {ENABLE_MODULE_ONLINE && !network.isHost && (
-                        <button onClick={network.backToStart} className="flex items-center gap-1.5 p-2 -ml-2 rounded text-gray-600 hover:text-white hover:bg-white/5 transition text-[10px] font-bold uppercase tracking-widest" title={t('mainMenu.backToStart')}>
+                        <button onClick={network.backToStart} className="flex items-center gap-1.5 p-2 -ml-2 rounded text-text-muted hover:text-white hover:bg-white/5 transition text-[11px] font-medium " title={t('mainMenu.backToStart')}>
                             <Home size={14}/> {t('mainMenu.home')}
                         </button>
                     )}
-                    <span className="text-[10px] font-mono uppercase tracking-widest transition-opacity cursor-default">
+                    <span className="text-[11px] font-mono transition-opacity cursor-default">
                         {APP_VERSION}
                     </span>
                  </div>
 
                  <div className="flex items-center gap-4">
-                    <button onClick={() => setIsSettingsOpen(true)} className="p-2 rounded text-gray-600 hover:text-white hover:bg-white/5 transition flex items-center gap-2" title={t('settings.title')}>
+                    <button onClick={() => setIsSettingsOpen(true)} className="p-2 rounded text-text-muted hover:text-white hover:bg-white/5 transition flex items-center gap-2" title={t('settings.title')}>
                         <Settings size={14}/>
                     </button>
 
-                    <button onClick={toggleFullscreen} className="p-2 rounded text-gray-600 hover:text-white hover:bg-white/5 transition flex items-center gap-2" title={t('mainMenu.fullscreen')}>
+                    <button onClick={toggleFullscreen} className="p-2 rounded text-text-muted hover:text-white hover:bg-white/5 transition flex items-center gap-2" title={t('mainMenu.fullscreen')}>
                         <Maximize size={14}/>
                     </button>
                     
-                    <button onClick={handleQuit} className="p-2 rounded text-gray-600 hover:text-red-500 hover:bg-red-500/10 transition flex items-center gap-2" title={t('mainMenu.quit')}>
+                    <button onClick={handleQuit} className="p-2 rounded text-text-muted hover:text-red-500 hover:bg-red-500/10 transition flex items-center gap-2" title={t('mainMenu.quit')}>
                         <LogOut size={14}/>
                     </button>
                  </div>

@@ -19,14 +19,14 @@ const PlayerLobby = () => {
     if (isError) { Icon = WifiOff; title = t('lobby.errorTitle'); subtitle = t(`network.errors.${error || 'connectionLost'}`); color = 'text-red-400'; }
 
     return (
-        <div className="w-full h-screen bg-[#09090b] flex flex-col items-center justify-center text-white relative font-inter select-none animate-in fade-in duration-500">
+        <div className="w-full h-screen bg-surface flex flex-col items-center justify-center text-white relative font-inter select-none animate-in fade-in duration-500">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_#1f1f23_0%,_#000000_100%)] pointer-events-none" />
             <div className="relative z-10 flex flex-col items-center max-w-md text-center px-6">
-                <div className={`w-28 h-28 rounded-3xl border border-white/5 bg-white/[0.02] flex items-center justify-center mb-8 shadow-2xl ${color}`}>
-                    <Icon size={44} strokeWidth={1.3} className={Icon === Loader2 ? 'animate-spin' : (Icon === Hourglass ? 'animate-pulse' : '')} />
+                <div className={`w-28 h-28 rounded-xl border border-white/5 bg-white/[0.02] flex items-center justify-center mb-8 shadow-2xl ${color}`}>
+                    <Icon size={44} strokeWidth={1.3} className={Icon === Loader2 ? 'animate-spin' : ''} />
                 </div>
-                <h1 className="text-3xl font-rajdhani font-bold tracking-[0.2em] uppercase mb-3">{title}</h1>
-                <p className="text-gray-500 text-sm mb-8 leading-relaxed">{subtitle}</p>
+                <h1 className="text-3xl font-rajdhani font-medium mb-3">{title}</h1>
+                <p className="text-text-muted text-sm mb-8 leading-relaxed">{subtitle}</p>
 
                 {isError && ['timeout', 'roomNotFound', 'connectionLost'].includes(error) && (
                     <NetworkCompatibility compact className="mb-8" />
@@ -35,14 +35,14 @@ const PlayerLobby = () => {
                 {!isError && roomCode && (
                     <div className="flex items-center gap-3 px-5 py-2 rounded-full border border-white/5 bg-white/[0.02] mb-8">
                         <Wifi size={12} className={color} />
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400">{t('lobby.roomLabel', { code: roomCode })}</span>
-                        {playerName && <span className="text-[10px] font-bold uppercase tracking-widest text-gray-600">· {playerName}</span>}
+                        <span className="text-[11px] font-medium text-text-secondary">{t('lobby.roomLabel', { code: roomCode })}</span>
+                        {playerName && <span className="text-[11px] font-medium text-text-muted">· {playerName}</span>}
                     </div>
                 )}
 
                 <button
                     onClick={isError ? backToStart : leaveRoom}
-                    className="flex items-center gap-2 px-6 py-3 rounded text-xs font-bold uppercase tracking-wider text-gray-400 hover:text-white hover:bg-white/5 border border-white/10 transition"
+                    className="flex items-center gap-2 px-6 py-3 rounded text-xs font-medium text-text-secondary hover:text-white hover:bg-white/5 border border-white/10 transition"
                 >
                     <ArrowLeft size={14} /> {isError ? t('lobby.backToStart') : t('lobby.leave')}
                 </button>

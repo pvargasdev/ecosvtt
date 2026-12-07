@@ -1,4 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback, memo } from 'react';
+import { WindowHeader, IconButton } from '../ui/controls';
+import { WINDOW_CLASS, WINDOW_TOP } from '../ui/styles';
 import { useGame } from '../../context/GameContext';
 import { Settings, Image as ImageIcon, Box, ArrowLeft, Map, Plus, Trash2, X, ChevronDown, LogOut, Edit2, RotateCcw, Check, Search, Square, MousePointer, AlertTriangle, Folder, FolderPlus, CornerLeftUp, Copy, HelpCircle, Import, Speaker, Dices, MapPin, MapPinOff, File as FileIcon, PenTool, Eraser, Lightbulb, MousePointer2, CloudFog, Pencil, } from 'lucide-react';
 import { imageDB } from '../../context/db';
@@ -12,7 +14,6 @@ import { useNetwork } from '../../network';
 import DiceWindow from '../DiceRoller/DiceWindow';
 import { useTranslation } from '../../i18n';
 
-const NEON_COLOR = "text-neon-green"; 
 
 let currentDraggingId = null;
 
@@ -117,7 +118,7 @@ const SceneThumbnail = memo(({ imageId, thumbnailId }) => {
                 />
             ) : (
                 <div className="w-full h-full flex items-center justify-center bg-white/5">
-                    {isVisible && <div className="w-3 h-3 border-2 border-neon-green/30 border-t-neon-green rounded-full animate-spin"/>}
+                    {isVisible && <div className="w-3 h-3 border-2 border-glass-border border-t-neon-green rounded-full animate-spin"/>}
                 </div>
             )}
         </div>
@@ -260,7 +261,7 @@ const LibraryThumb = React.memo(({ token, onRename, onDelete, moveItem }) => {
     };
 
     const confirmOverlay = isConfirmingDelete ? (
-        <div className="absolute inset-0 bg-red-900/30 border-2 border-red-500/50 rounded-xl pointer-events-none z-0 animate-pulse" />
+        <div className="absolute inset-0 bg-red-900/30 border-2 border-red-500/50 rounded-xl pointer-events-none z-0" />
     ) : null;
 
     if (token.type === 'folder') {
@@ -279,11 +280,11 @@ const LibraryThumb = React.memo(({ token, onRename, onDelete, moveItem }) => {
                 onMouseLeave={handleMouseLeave}
                 onClick={() => !isRenaming && !isConfirmingDelete && token.onEnter()}
                 className={`
-                    aspect-square rounded-xl border-2 transition-all duration-200 
+                    aspect-square rounded-xl border-2 transition duration-200 
                     group relative flex flex-col items-center justify-center cursor-pointer h-full w-full select-none
                     ${isDragging ? 'opacity-40 grayscale border-dashed border-white/30 scale-95' : ''} 
                     ${isDragOver && !isDragging
-                        ? 'bg-neon-green/20 border-neon-green scale-105 shadow-[0_0_15px_rgba(74,222,128,0.4)] z-10' 
+                        ? 'bg-white/10 border-white/30 z-10' 
                         : 'bg-white/5 border-glass-border hover:border-white' 
                     }
                 `}
@@ -294,7 +295,7 @@ const LibraryThumb = React.memo(({ token, onRename, onDelete, moveItem }) => {
                     size={32} 
                     className={`mb-1 transition-colors duration-200 ${
                         isConfirmingDelete ? 'text-red-400' : 
-                        (isDragOver && !isDragging) ? 'text-neon-green scale-110' : 'text-yellow-500'
+                        (isDragOver && !isDragging) ? 'text-neon-green' : 'text-text-secondary'
                     }`} 
                     fill={isConfirmingDelete ? "rgba(248, 113, 113, 0.2)" : ((isDragOver && !isDragging) ? "rgba(74, 222, 128, 0.2)" : "rgba(234, 179, 8, 0.2)")}
                 />
@@ -310,7 +311,7 @@ const LibraryThumb = React.memo(({ token, onRename, onDelete, moveItem }) => {
                         onClick={(e) => e.stopPropagation()}
                     />
                 ) : (
-                    <span className={`text-xs truncate w-full text-center px-1 select-none relative z-10 transition-colors ${(isDragOver && !isDragging) ? 'text-white font-bold' : 'text-text-muted'}`}>
+                    <span className={`text-xs truncate w-full text-center px-1 select-none relative z-10 transition-colors ${(isDragOver && !isDragging) ? 'text-white font-medium' : 'text-text-muted'}`}>
                         {token.name}
                     </span>
                 )}
@@ -327,9 +328,9 @@ const LibraryThumb = React.memo(({ token, onRename, onDelete, moveItem }) => {
             onDragEnd={handleDragEnd}
             onMouseLeave={handleMouseLeave}
              className={`
-                aspect-square bg-black rounded-xl border-2 overflow-hidden cursor-grab active:cursor-grabbing transition-all group relative h-full w-full select-none 
+                aspect-square bg-black rounded-xl border-2 overflow-hidden cursor-grab active:cursor-grabbing transition group relative h-full w-full select-none 
                 ${isDragging ? 'opacity-40 grayscale border-dashed border-white/30 scale-95' : ''}
-                ${isConfirmingDelete ? 'border-red-500 shadow-[0_0_10px_rgba(239,68,68,0.3)]' : 'border-glass-border hover:border-white'}
+                ${isConfirmingDelete ? 'border-red-500' : 'border-glass-border hover:border-white'}
              `}
         >
             {confirmOverlay}
@@ -357,20 +358,13 @@ const InternalAlert = ({ message, clearAlert }) => {
     if (!message) return null;
     return (
         <div className="absolute bottom-12 left-0 w-full flex justify-center z-[100] pointer-events-none">
-            <div 
-                className={`
-                    pointer-events-auto flex items-center gap-3 p-3 px-4
-                    bg-[#18181b] border border-neon-green/30 rounded shadow-2xl 
-                    text-sm text-white cursor-default
-                    transition-all duration-300 ease-in-out
-                    ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}
-                `}
-                style={{ borderColor: `${NEON_COLOR}40` }}
+            <div
+                className={`pointer-events-auto flex items-center gap-3 rounded-xl border border-glass-border bg-raised px-4 py-3 shadow-2xl cursor-default transition-[opacity,transform] duration-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
                 onTransitionEnd={() => { if (!isVisible) { clearAlert(); } }}
             >
-                <AlertTriangle size={16} className="text-neon-green shrink-0"/>
-                <span className='font-medium tracking-wide text-xs uppercase'>{message}</span>
-                <button onClick={handleClose} className="text-gray-500 hover:text-white shrink-0 ml-4"><X size={14}/></button>
+                <AlertTriangle size={16} className="text-yellow-400 shrink-0"/>
+                <span className="text-sm text-text-main">{message}</span>
+                <button onClick={handleClose} className="ml-2 shrink-0 text-text-muted hover:text-text-main"><X size={16}/></button>
             </div>
         </div>
     );
@@ -451,22 +445,17 @@ const AssetDock = ({ isOpen, onClose }) => {
     const showBreadcrumb = currentFolderId !== null;
 
     return (
-        <WindowWrapper containerRef={libraryRef} className="absolute top-20 right-4 w-[300px] bg-black/90 border border-glass-border backdrop-blur-sm rounded-xl flex flex-col max-h-[60vh] z-40 shadow-2xl animate-in fade-in">
-            <div className="p-3 border-b border-glass-border flex justify-between items-center bg-white/5 rounded-t-xl shrink-0 z-20 relative">
-                <h3 className="font-rajdhani font-bold text-white flex items-center gap-2">
-                    {t('library.title')}
-                </h3>
-                <div className="flex gap-1">
-                    <button onClick={() => addFolder(t('common.folder'), currentFolderId)} className="p-1 hover:bg-white/10 rounded text-text-muted hover:text-white" title={t('common.createFolder')}><FolderPlus size={16}/></button>
-                </div>
-            </div>
+        <WindowWrapper containerRef={libraryRef} className={`absolute ${WINDOW_TOP} right-4 w-80 flex flex-col max-h-[60vh] z-40 ${WINDOW_CLASS}`}>
+            <WindowHeader icon={Box} title={t('library.title')} onClose={onClose} closeLabel={t('common.close')}>
+                <IconButton icon={FolderPlus} label={t('common.createFolder')} onClick={() => addFolder(t('common.folder'), currentFolderId)} />
+            </WindowHeader>
 
             <div 
                 className={`
-                    border-b transition-all duration-200 ease-in-out shrink-0 z-10 flex items-center px-2 gap-2 text-xs relative overflow-hidden
+                    border-b transition duration-200 ease-in-out shrink-0 z-10 flex items-center px-2 gap-2 text-xs relative overflow-hidden
                     ${showBreadcrumb ? 'max-h-12 opacity-100 py-2 translate-y-0' : 'max-h-0 opacity-0 py-0 -translate-y-2 pointer-events-none'}
                     ${isBreadcrumbActive 
-                        ? 'bg-neon-green/20 border-neon-green cursor-copy shadow-[inset_0_0_20px_rgba(74,222,128,0.2)]' 
+                        ? 'bg-white/10 border-white/30 cursor-copy' 
                         : 'bg-black/40 border-glass-border' 
                     }
                 `}
@@ -476,9 +465,9 @@ const AssetDock = ({ isOpen, onClose }) => {
                 onDrop={handleBreadcrumbDrop}
             >
                 <div className={`absolute inset-0 flex items-center justify-center bg-black/80 backdrop-blur-sm z-30 transition-opacity duration-200 pointer-events-none ${isBreadcrumbActive ? 'opacity-100' : 'opacity-0'}`}>
-                    <div className="flex items-center gap-2 text-neon-green font-bold animate-pulse">
+                    <div className="flex items-center gap-2 text-text-secondary font-medium">
                         <CornerLeftUp size={20} strokeWidth={3} />
-                        <span className="uppercase tracking-widest text-[10px]">{t('common.moveToParentFolder')}</span>
+                        <span className=" text-[11px]">{t('common.moveToParentFolder')}</span>
                     </div>
                 </div>
 
@@ -493,7 +482,7 @@ const AssetDock = ({ isOpen, onClose }) => {
                     <CornerLeftUp size={14}/>
                 </button>
                 <div className="flex-1 min-w-0 z-10">
-                    <div className="text-[10px] text-text-muted uppercase font-bold leading-none mb-0.5">{t('common.currentFolder')}</div>
+                    <div className="text-[11px] text-text-muted font-medium leading-none mb-0.5">{t('common.currentFolder')}</div>
                     <div className="font-mono text-white truncate leading-none">{currentFolderName}</div>
                 </div>
             </div>
@@ -567,7 +556,7 @@ const SceneItem = ({ item, isActive, onSelect, onRename, onDelete, onDuplicate, 
     if (isDeleting) {
         return (
             <div className="h-12 px-2 mb-1 rounded bg-red-900/30 border border-red-500/50 flex justify-between items-center animate-in fade-in select-none">
-                <span className="text-white text-xs font-bold pl-1 truncate">{isFolder ? t('scenes.deleteFolderQuestion') : t('scenes.deleteSceneQuestion')}</span>
+                <span className="text-white text-xs font-medium pl-1 truncate">{isFolder ? t('scenes.deleteFolderQuestion') : t('scenes.deleteSceneQuestion')}</span>
                 <div className="flex gap-1 shrink-0 items-center">
                     <button onClick={(e)=>{e.stopPropagation(); setIsDeleting(false);}} className="p-1 rounded bg-black/40 hover:bg-white/20 text-text-muted hover:text-white flex items-center"><ArrowLeft size={14}/></button>
                     <button onClick={(e)=>{e.stopPropagation(); onDelete(item.id);}} className="p-1 rounded bg-red-600 hover:bg-red-500 text-white flex items-center"><Trash2 size={14}/></button>
@@ -608,7 +597,7 @@ const SceneItem = ({ item, isActive, onSelect, onRename, onDelete, onDuplicate, 
                             onRename(item.id, renameVal); 
                             setIsRenaming(false); 
                         }} 
-                        className="p-1 rounded bg-neon-green hover:bg-white text-black flex items-center"
+                        className="p-1 rounded bg-white hover:bg-white/90 text-black flex items-center"
                         title={t('common.save')}
                     >
                         <Check size={14}/>
@@ -632,7 +621,7 @@ const SceneItem = ({ item, isActive, onSelect, onRename, onDelete, onDuplicate, 
             }} 
             className={`
                 flex items-center p-1.5 mb-1 cursor-pointer border-l-2 group rounded select-none relative gap-3 min-h-[0px]
-                ${isDragOver ? 'bg-neon-green/20 border-neon-green scale-[1.02] z-10' : ''}
+                ${isDragOver ? 'bg-white/10 border-white/30 z-10' : ''}
                 ${!isDragOver && isActive ? 'border-neon-green bg-white/5' : (!isDragOver && 'border-transparent hover:bg-white/5')}
             `}
         >
@@ -645,11 +634,11 @@ const SceneItem = ({ item, isActive, onSelect, onRename, onDelete, onDuplicate, 
 
             <div className="flex items-center gap-2 min-w-0 min-h-9 flex-1">
                 {isFolder && (
-                    <Folder size={20} className={`shrink-0 ${isDragOver ? 'text-neon-green' : 'text-neon-green'}`} fill={isDragOver ? "currentColor" : "none"}/>
+                    <Folder size={20} className={`shrink-0 ${isDragOver ? 'text-text-main' : 'text-text-secondary'}`} fill={isDragOver ? "currentColor" : "none"}/>
                 )}
                 
                 <div className="flex flex-col min-w-0 justify-center">
-                    <span className={`text-sm font-bold truncate leading-tight ${isActive ? 'text-neon-green' : 'text-white'}`}>
+                    <span className={`text-sm font-medium truncate leading-tight ${isActive ? 'text-neon-green' : 'text-white'}`}>
                         {item.name}
                     </span>
                 </div>
@@ -657,16 +646,16 @@ const SceneItem = ({ item, isActive, onSelect, onRename, onDelete, onDuplicate, 
 
             <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity items-center absolute right-2 bg-black/60 rounded px-1 backdrop-blur-sm">
                 {!isFolder && (
-                    <button onClick={(e) => { e.stopPropagation(); onDuplicate(item.id); }} className="text-text-muted hover:text-neon-blue p-1.5 flex items-center" title={t('common.duplicate')}><Copy size={12}/></button>
+                    <button onClick={(e) => { e.stopPropagation(); onDuplicate(item.id); }} className="text-text-muted hover:text-text-main p-1.5 flex items-center" title={t('common.duplicate')}><Copy size={12}/></button>
                 )}
-                <button onClick={(e) => { e.stopPropagation(); setIsRenaming(true); }} className="text-text-muted hover:text-neon-green p-1.5 flex items-center" title={t('common.rename')}><Edit2 size={12}/></button>
+                <button onClick={(e) => { e.stopPropagation(); setIsRenaming(true); }} className="text-text-muted hover:text-text-main p-1.5 flex items-center" title={t('common.rename')}><Edit2 size={12}/></button>
                 <button onClick={(e) => { e.stopPropagation(); setIsDeleting(true); }} className="text-text-muted hover:text-red-500 p-1.5 flex items-center" title={t('common.delete')}><Trash2 size={12}/></button>
             </div>
         </div>
     );
 };
 
-const SceneSelector = ({ isOpen, currentFolderId, setCurrentFolderId }) => {
+const SceneSelector = ({ isOpen, onClose, currentFolderId, setCurrentFolderId }) => {
     const { activeAdventure, addScene, addSceneFolder, moveSceneItem, setActiveScene, updateScene, deleteScene, duplicateScene, activeScene } = useGame();
     
     const [searchQuery, setSearchQuery] = useState("");
@@ -739,15 +728,11 @@ const SceneSelector = ({ isOpen, currentFolderId, setCurrentFolderId }) => {
         : t('scenes.root');
 
     return (
-        <WindowWrapper containerRef={sceneRef} className="absolute top-20 right-4 w-80 bg-black/90 border border-glass-border backdrop-blur-sm rounded-xl shadow-2xl z-50 overflow-hidden animate-in fade-in flex flex-col max-h-[60vh]">
-            
-            <div className="p-3 border-b border-glass-border bg-white/5 flex justify-between items-center shrink-0">
-                <h3 className="font-rajdhani font-bold text-white text-sm">{t('scenes.title')}</h3>
-                <div className="flex gap-1">
-                     <button onClick={() => { setCreateMode('folder'); setIsCreating(true); }} className="p-1 hover:bg-white/10 rounded text-text-muted hover:text-white" title={t('common.createFolder')}><FolderPlus size={14}/></button>
-                     <button onClick={() => { setCreateMode('scene'); setIsCreating(true); }} className="p-1 hover:bg-white/10 rounded text-text-muted hover:text-white" title={t('scenes.createScene')}><Plus size={14}/></button>
-                </div>
-            </div>
+        <WindowWrapper containerRef={sceneRef} className={`absolute ${WINDOW_TOP} right-4 w-80 z-50 overflow-hidden flex flex-col max-h-[60vh] ${WINDOW_CLASS}`}>
+            <WindowHeader icon={Map} title={t('scenes.title')} onClose={onClose} closeLabel={t('common.close')}>
+                <IconButton icon={FolderPlus} label={t('common.createFolder')} onClick={() => { setCreateMode('folder'); setIsCreating(true); }} />
+                <IconButton icon={Plus} label={t('scenes.createScene')} onClick={() => { setCreateMode('scene'); setIsCreating(true); }} />
+            </WindowHeader>
             
             <div className="px-3 py-2 bg-black/20 border-b border-white/5 shrink-0">
                 <div className="flex items-center gap-2 bg-black/40 rounded px-2 py-1.5 border border-transparent focus-within:border-glass-border transition-colors">
@@ -767,9 +752,9 @@ const SceneSelector = ({ isOpen, currentFolderId, setCurrentFolderId }) => {
             {!searchQuery && currentFolderId && (
                 <div 
                     className={`
-                        px-2 py-1.5 border-b transition-all duration-200 flex items-center gap-2 text-xs relative overflow-hidden shrink-0
+                        px-2 py-1.5 border-b transition duration-200 flex items-center gap-2 text-xs relative overflow-hidden shrink-0
                         ${isBreadcrumbActive 
-                            ? 'bg-neon-green/20 border-neon-green shadow-[inset_0_0_10px_rgba(74,222,128,0.2)]' 
+                            ? 'bg-white/10 border-white/30' 
                             : 'bg-black/40 border-white/5' 
                         }
                     `}
@@ -788,11 +773,11 @@ const SceneSelector = ({ isOpen, currentFolderId, setCurrentFolderId }) => {
                         <CornerLeftUp size={12}/>
                     </button>
                     <div className="flex flex-col min-w-0">
-                        <span className="text-[9px] text-text-muted uppercase leading-none font-bold">{t('common.currentFolder')}</span>
-                        <span className="text-white font-mono truncate font-bold leading-tight">{currentFolderName}</span>
+                        <span className="text-[11px] text-text-muted leading-none font-medium">{t('common.currentFolder')}</span>
+                        <span className="text-white font-mono truncate font-medium leading-tight">{currentFolderName}</span>
                     </div>
                     {isBreadcrumbActive && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-black/60 font-bold text-neon-green text-[10px] uppercase pointer-events-none backdrop-blur-[1px]">
+                        <div className="absolute inset-0 flex items-center justify-center bg-black/60 font-medium text-neon-green text-[11px] pointer-events-none backdrop-blur-[1px]">
                             {t('scenes.dropToMoveUp')}
                         </div>
                     )}
@@ -803,20 +788,20 @@ const SceneSelector = ({ isOpen, currentFolderId, setCurrentFolderId }) => {
                 {displayItems.length === 0 && !isCreating && (
                     <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none opacity-40">
                         <Folder size={32} className="text-text-muted mb-2"/>
-                        <p className="text-text-muted italic text-xs">{t('scenes.empty')}</p>
+                        <p className="text-text-muted text-xs">{t('scenes.empty')}</p>
                     </div>
                 )}
                 
                 {isCreating && (
-                    <div className="p-2 bg-white/5 border border-neon-green/30 rounded mb-2 animate-in fade-in">
-                        <div className="flex items-center gap-2 mb-2 text-xs text-neon-green font-bold uppercase">
+                    <div className="p-2 bg-white/5 border border-glass-border rounded mb-2 animate-in fade-in">
+                        <div className="flex items-center gap-2 mb-2 text-xs text-neon-green font-medium ">
                             {createMode === 'folder' ? <Folder size={12}/> : <Map size={12}/>}
                             {createMode === 'folder' ? t('common.newFolder') : t('scenes.newScene')}
                         </div>
                         <input 
                             autoFocus 
                             placeholder={t('scenes.namePlaceholder')} 
-                            className="w-full bg-black/50 border border-glass-border rounded px-2 py-1 text-sm text-white mb-2 outline-none focus:border-neon-green" 
+                            className="w-full bg-black/50 border border-glass-border rounded px-2 py-1 text-sm text-white mb-2 outline-none focus:border-white/30" 
                             value={newItemName} 
                             onChange={e => setNewItemName(e.target.value)} 
                             onKeyDown={e => { 
@@ -825,8 +810,8 @@ const SceneSelector = ({ isOpen, currentFolderId, setCurrentFolderId }) => {
                             }} 
                         />
                         <div className="flex gap-2">
-                            <button onClick={() => setIsCreating(false)} className="flex-1 py-1 text-[10px] text-text-muted hover:text-white bg-white/5 rounded">{t('common.cancel')}</button>
-                            <button onClick={handleCreate} className="flex-1 py-1 text-[10px] bg-neon-green text-black font-bold rounded hover:bg-white uppercase">{t('common.create')}</button>
+                            <button onClick={() => setIsCreating(false)} className="flex-1 py-1 text-[11px] text-text-muted hover:text-white bg-white/5 rounded">{t('common.cancel')}</button>
+                            <button onClick={handleCreate} className="flex-1 py-1 text-[11px] bg-white text-black font-medium rounded hover:bg-white/90 ">{t('common.create')}</button>
                         </div>
                     </div>
                 )}
@@ -870,23 +855,19 @@ const MapConfigModal = ({ isOpen, onClose }) => {
     };
 
     return (
-        <WindowWrapper containerRef={mapConfigRef} className="absolute top-20 right-4 w-72 bg-black/90 border border-glass-border backdrop-blur-sm rounded-xl flex flex-col shadow-2xl z-50 animate-in fade-in">
-            <div className="p-3 border-b border-glass-border flex justify-between items-center bg-white/5 rounded-t-xl">
-                <h3 className="font-rajdhani font-bold text-white flex items-center gap-2">
-                    {t('mapConfig.title')}
-                </h3>
-            </div>
-            <div className="p-4 space-y-4 bg-black/20 rounded-b-xl">
-                <div onClick={() => mapInputRef.current?.click()} className="flex items-center justify-center gap-2 p-3 border border-dashed border-glass-border rounded hover:bg-white/5 cursor-pointer text-sm text-neon-blue transition"><ImageIcon size={16}/> {activeScene?.mapImageId ? t('common.changeImage') : t('common.chooseImage')}</div>
+        <WindowWrapper containerRef={mapConfigRef} className={`absolute ${WINDOW_TOP} right-4 w-80 flex flex-col z-50 ${WINDOW_CLASS}`}>
+            <WindowHeader icon={ImageIcon} title={t('mapConfig.title')} onClose={onClose} closeLabel={t('common.close')} />
+            <div className="p-4 space-y-4">
+                <div onClick={() => mapInputRef.current?.click()} className="flex items-center justify-center gap-2 p-3 border border-dashed border-glass-border rounded hover:bg-white/5 cursor-pointer text-sm text-text-secondary hover:text-text-main transition-colors"><ImageIcon size={16}/> {activeScene?.mapImageId ? t('common.changeImage') : t('common.chooseImage')}</div>
                 <input ref={mapInputRef} type="file" className="hidden" accept="image/*" onChange={(e) => { const f = e.target.files[0]; if(f) updateSceneMap(activeScene.id, f); e.target.value = ''; }} />
                 {(activeScene?.mapImageId || activeScene?.mapImage) && (
                     <div className="bg-black/20 p-3 rounded border border-white/5">
-                        <div className="flex justify-between items-center mb-2"><label className="text-xs text-text-muted uppercase font-bold">{t('mapConfig.scale')}</label><button onClick={() => { setLocalScale(100); updateScene(activeScene.id, { mapScale: 1 }); }} title={t('mapConfig.resetTitle')} className="text-[10px] flex items-center gap-1 text-neon-blue hover:text-white transition"><RotateCcw size={10} /> {t('mapConfig.reset')}</button></div>
-                        <div className="flex items-center gap-2"><div className="relative flex-1"><input type="number" className="w-full bg-black/50 border border-glass-border rounded-l p-2 text-white text-sm focus:border-neon-green outline-none pr-8 font-mono text-right [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" value={localScale} onChange={(e) => setLocalScale(e.target.value)} onKeyDown={(e) => { if(e.key === 'Enter') handleApplyScale(); }} placeholder="100"/><span className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted text-xs font-bold pointer-events-none">%</span></div><button onClick={handleApplyScale} className="bg-neon-green text-black p-2 rounded-r font-bold hover:bg-white transition flex items-center justify-center"><Check size={16} /></button></div>
+                        <div className="flex justify-between items-center mb-2"><label className="text-xs text-text-muted font-medium">{t('mapConfig.scale')}</label><button onClick={() => { setLocalScale(100); updateScene(activeScene.id, { mapScale: 1 }); }} title={t('mapConfig.resetTitle')} className="text-[11px] flex items-center gap-1 text-neon-blue hover:text-white transition"><RotateCcw size={10} /> {t('mapConfig.reset')}</button></div>
+                        <div className="flex items-center gap-2"><div className="relative flex-1"><input type="number" className="w-full bg-black/50 border border-glass-border rounded-l p-2 text-white text-sm focus:border-white/30 outline-none pr-8 font-mono text-right [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" value={localScale} onChange={(e) => setLocalScale(e.target.value)} onKeyDown={(e) => { if(e.key === 'Enter') handleApplyScale(); }} placeholder="100"/><span className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted text-xs font-medium pointer-events-none">%</span></div><button onClick={handleApplyScale} className="bg-white text-black p-2 rounded-r font-medium hover:bg-white/90 transition flex items-center justify-center"><Check size={16} /></button></div>
                     </div>
                 )}
                 {activeScene?.mapOriginalSize && (
-                    <p className="text-[10px] text-text-muted leading-snug">
+                    <p className="text-[11px] text-text-muted leading-snug">
                         {t('mapConfig.optimizedNotice', { width: activeScene.mapOriginalSize.width, height: activeScene.mapOriginalSize.height })}
                     </p>
                 )}
@@ -921,17 +902,13 @@ const HelpWindow = ({ isOpen, onClose }) => {
     ];
 
     return (
-        <WindowWrapper containerRef={helpRef} className="absolute top-20 right-4 w-[280px] max-h-[70vh] bg-black/90 border border-glass-border backdrop-blur-sm rounded-xl flex flex-col z-50 shadow-2xl animate-in fade-in">
-            <div className="p-3 border-b border-glass-border flex justify-between items-center bg-white/5 rounded-t-xl">
-                <h3 className="font-rajdhani font-bold text-white flex items-center gap-2">
-                    <HelpCircle size={16}/> {t('help.title')}
-                </h3>
-            </div>
-            <div className="p-4 space-y-3 text-sm overflow-y-auto scrollbar-thin">
+        <WindowWrapper containerRef={helpRef} className={`absolute ${WINDOW_TOP} right-4 w-80 max-h-[70vh] flex flex-col z-50 ${WINDOW_CLASS}`}>
+            <WindowHeader icon={HelpCircle} title={t('help.title')} onClose={onClose} closeLabel={t('common.close')} />
+            <div className="p-4 space-y-2 overflow-y-auto scrollbar-thin">
                 {shortcuts.map((item, i) => (
-                    <div key={i} className="flex justify-between items-center border-b border-white/5 pb-2 last:border-0 last:pb-0">
-                        <span className="font-bold text-white">{item.key}</span>
-                        <span className="text-text-muted text-xs text-right">{item.desc}</span>
+                    <div key={i} className="flex items-center justify-between gap-4 border-b border-white/5 pb-2 last:border-0 last:pb-0">
+                        <span className="text-xs text-text-secondary">{item.desc}</span>
+                        <kbd className="shrink-0 rounded border border-white/15 bg-white/5 px-1.5 py-0.5 font-mono text-[11px] text-text-main">{item.key}</kbd>
                     </div>
                 ))}
             </div>
@@ -1058,11 +1035,11 @@ export const VTTLayout = ({ zoomValue, onZoomChange, activeTool, setActiveTool, 
       return ( 
           <div data-ecos-ui="true" className="absolute inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm pointer-events-auto" onMouseDown={e=>e.stopPropagation()}>
               <div className="bg-ecos-bg border border-glass-border p-6 rounded-xl shadow-2xl max-w-sm w-full mx-4">
-                  <h3 className="text-xl font-bold text-white mb-2">{t('common.confirmation')}</h3>
+                  <h3 className="text-xl font-medium text-white mb-2">{t('common.confirmation')}</h3>
                   <p className="text-text-muted mb-6">{confirmModal.message}</p>
                   <div className="flex gap-3">
                       <button onClick={()=>setConfirmModal({open:false,message:'',onConfirm:null})} className="flex-1 py-2 bg-glass rounded text-white hover:bg-white/10">{t('common.cancel')}</button>
-                      <button onClick={()=>{confirmModal.onConfirm();setConfirmModal({open:false,message:'',onConfirm:null})}} className="flex-1 py-2 bg-red-600 rounded text-white font-bold hover:bg-red-500">{t('common.confirm')}</button>
+                      <button onClick={()=>{confirmModal.onConfirm();setConfirmModal({open:false,message:'',onConfirm:null})}} className="flex-1 py-2 bg-red-600 rounded text-white font-medium hover:bg-red-500">{t('common.confirm')}</button>
                   </div>
               </div>
           </div> 
@@ -1084,10 +1061,10 @@ export const VTTLayout = ({ zoomValue, onZoomChange, activeTool, setActiveTool, 
           <div
              ref={headerRef}
              data-ecos-ui="true"
-             className={`absolute top-4 right-4 z-[60] flex flex-col items-end gap-3 scale-90 origin-top-right transition-all duration-300 cursor-default ${showUI ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10 pointer-events-none'}`}
+             className={`absolute top-4 right-4 z-[60] flex flex-col items-end gap-2 transition-[opacity,transform] duration-300 cursor-default ${showUI ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10 pointer-events-none'}`}
              onClick={e => e.stopPropagation()} onMouseDown={e => e.stopPropagation()}
           >
-              <div className="flex items-center gap-1 rounded-xl border border-glass-border bg-black/85 p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-sm pointer-events-auto">
+              <div className="flex items-center gap-1 rounded-xl border border-glass-border bg-surface/95 p-1 shadow-lg backdrop-blur-sm pointer-events-auto">
                 {isHost && (
                     <>
                         <HostControls />
@@ -1108,9 +1085,9 @@ export const VTTLayout = ({ zoomValue, onZoomChange, activeTool, setActiveTool, 
 
                 <ToolbarDivider />
 
-                <TipButton onClick={(e) => toggle('menuOpen', e)} aria-pressed={uiState.menuOpen} tip={uiState.menuOpen ? null : t('toolbar.scenes')} className={`flex h-9 items-center gap-2 rounded-lg px-3 transition-colors ${uiState.menuOpen ? 'bg-white/15 text-white' : 'text-white hover:bg-white/10'}`}>
-                    <Map size={16} className="text-neon-green"/>
-                    <span className="font-rajdhani font-bold uppercase text-sm truncate max-w-[130px]">
+                <TipButton onClick={(e) => toggle('menuOpen', e)} aria-pressed={uiState.menuOpen} tip={uiState.menuOpen ? null : t('toolbar.scenes')} className={`flex h-8 items-center gap-2 rounded-lg px-2 transition-colors ${uiState.menuOpen ? 'bg-white/10 text-text-main' : 'text-text-main hover:bg-white/5'}`}>
+                    <Map size={16} className="text-text-secondary"/>
+                    <span className="text-[13px] font-medium truncate max-w-[160px]">
                         {activeScene?.name || t('toolbar.noScene')}
                     </span>
                     <ChevronDown size={14} className={`text-text-muted transition-transform ${uiState.menuOpen ? 'rotate-180' : ''}`}/>
@@ -1118,10 +1095,10 @@ export const VTTLayout = ({ zoomValue, onZoomChange, activeTool, setActiveTool, 
 
                 <ToolbarDivider />
 
-                <ToolbarButton icon={ImageIcon} label={t('toolbar.background')} active={uiState.mapConfigOpen} accent="#00d4ff" onClick={(e) => toggle('mapConfigOpen', e)} />
-                <ToolbarButton icon={Box} label={t('toolbar.library')} active={uiState.libraryOpen} accent="#eab308" onClick={(e) => toggle('libraryOpen', e)} />
-                <ToolbarButton icon={Speaker} label={t('toolbar.soundboard')} active={uiState.soundboardOpen} accent="#ec4899" onClick={(e) => toggle('soundboardOpen', e)} />
-                <ToolbarButton icon={Dices} label={t('toolbar.dice')} active={uiState.diceOpen} accent="#d084ff" onClick={(e) => toggle('diceOpen', e)} />
+                <ToolbarButton icon={ImageIcon} label={t('toolbar.background')} active={uiState.mapConfigOpen} onClick={(e) => toggle('mapConfigOpen', e)} />
+                <ToolbarButton icon={Box} label={t('toolbar.library')} active={uiState.libraryOpen} onClick={(e) => toggle('libraryOpen', e)} />
+                <ToolbarButton icon={Speaker} label={t('toolbar.soundboard')} active={uiState.soundboardOpen} onClick={(e) => toggle('soundboardOpen', e)} />
+                <ToolbarButton icon={Dices} label={t('toolbar.dice')} active={uiState.diceOpen} onClick={(e) => toggle('diceOpen', e)} />
 
                 <ToolbarDivider />
 
@@ -1156,12 +1133,13 @@ export const VTTLayout = ({ zoomValue, onZoomChange, activeTool, setActiveTool, 
           </div>
 
           {showUI && (
-            <div className="absolute inset-0 pointer-events-none transition-transform duration-200" style={{ transform: hasContextBar ? 'translateY(53px)' : 'none' }}>
+            <div className="absolute inset-0 pointer-events-none transition-transform duration-200" style={{ transform: hasContextBar ? 'translateY(50px)' : 'none' }}>
               <MapConfigModal isOpen={uiState.mapConfigOpen} onClose={() => setUiState(p => ({...p, mapConfigOpen: false}))} />
               <AssetDock isOpen={uiState.libraryOpen} onClose={() => setUiState(p => ({...p, libraryOpen: false}))} />
               
               <SceneSelector 
                 isOpen={uiState.menuOpen} 
+                onClose={() => setUiState(p => ({...p, menuOpen: false}))}
                 currentFolderId={sceneFolderId} 
                 setCurrentFolderId={setSceneFolderId} 
               />

@@ -52,7 +52,7 @@ const PinModal = ({ initialData, position, onSave, onClose }) => {
                 onClick={e => e.stopPropagation()}
             >
                 <div className="flex justify-between items-center mb-4 border-b border-white/10 pb-2">
-                    <h3 className="font-rajdhani font-bold text-white text-lg">
+                    <h3 className=" font-medium text-white text-lg">
                         {formData.id ? t('pins.editPin') : t('pins.newPin')}
                     </h3>
                     <button onClick={onClose} className="text-text-muted hover:text-white" title={t('common.cancel')}><X size={20} /></button>
@@ -64,7 +64,7 @@ const PinModal = ({ initialData, position, onSave, onClose }) => {
                         <input 
                             autoFocus
                             placeholder={t('pins.newPin')} 
-                            className="w-full bg-black/50 border border-glass-border rounded p-2 text-white text-sm outline-none focus:border-neon-green placeholder-white/20"
+                            className="w-full bg-black/50 border border-glass-border rounded p-2 text-white text-sm outline-none focus:border-white/30 placeholder-white/20"
                             value={formData.title}
                             onChange={e => setFormData({...formData, title: e.target.value})}
                         />
@@ -74,7 +74,7 @@ const PinModal = ({ initialData, position, onSave, onClose }) => {
                         <label className="text-xs text-text-muted block mb-1">{t('pins.description')}</label>
                         <textarea 
                             rows={3}
-                            className="w-full bg-black/50 border border-glass-border rounded p-2 text-white text-sm outline-none focus:border-neon-green resize-none"
+                            className="w-full bg-black/50 border border-glass-border rounded p-2 text-white text-sm outline-none focus:border-white/30 resize-none"
                             value={formData.description}
                             onChange={e => setFormData({...formData, description: e.target.value})}
                         />
@@ -102,7 +102,7 @@ const PinModal = ({ initialData, position, onSave, onClose }) => {
                                     <button
                                         key={name}
                                         onClick={() => setFormData({...formData, icon: name})}
-                                        className={`p-1.5 rounded flex justify-center items-center hover:bg-white/10 transition ${formData.icon === name ? 'bg-neon-green text-black' : 'text-text-muted'}`}
+                                        className={`p-1.5 rounded flex justify-center items-center hover:bg-white/10 transition ${formData.icon === name ? 'bg-white text-black' : 'text-text-muted'}`}
                                     >
                                         <Component size={16} />
                                     </button>
@@ -116,7 +116,7 @@ const PinModal = ({ initialData, position, onSave, onClose }) => {
                                     <button
                                         key={c}
                                         onClick={() => setFormData({...formData, color: c})}
-                                        className={`w-6 h-6 rounded-full border-2 transition ${formData.color === c ? 'border-white scale-110' : 'border-transparent'}`}
+                                        className={`w-6 h-6 rounded-full border-2 transition ${formData.color === c ? 'border-white' : 'border-transparent'}`}
                                         style={{ backgroundColor: c }}
                                     />
                                 ))}
@@ -126,7 +126,7 @@ const PinModal = ({ initialData, position, onSave, onClose }) => {
 
                     <button 
                         onClick={handleSave}
-                        className="w-full py-2 bg-neon-green text-black font-bold rounded hover:bg-white transition shadow-lg shadow-green-900/20 uppercase"
+                        className="w-full py-2 bg-white text-black font-medium rounded hover:bg-white/90 transition shadow-lg shadow-green-900/20 "
                     >
                         {formData.id ? t('pins.saveChanges') : t('pins.createPin')}
                     </button>

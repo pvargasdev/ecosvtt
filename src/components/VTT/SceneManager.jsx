@@ -32,7 +32,7 @@ const SceneManager = ({ onClose }) => {
     <div className="absolute top-24 right-4 w-80 bg-ecos-bg border border-glass-border rounded-xl shadow-2xl overflow-hidden flex flex-col animate-in fade-in slide-in-from-top-5 z-50 max-h-[80vh] pointer-events-auto cursor-default">
       
       <div className="p-4 border-b border-glass-border flex justify-between items-center bg-black/40">
-        <h3 className="font-rajdhani font-bold text-white flex items-center gap-2">
+        <h3 className=" font-medium text-white flex items-center gap-2">
             <Map size={18} className="text-neon-green"/> GERENCIAR CENAS
         </h3>
         <button onClick={() => onClose && onClose()} className="text-text-muted hover:text-white"><X size={18}/></button>
@@ -50,7 +50,7 @@ const SceneManager = ({ onClose }) => {
                 key={scene.id} 
                 onClick={() => setActiveScene(scene.id)}
                 className={`
-                    relative group border rounded-lg p-2 cursor-pointer transition-all flex gap-3 items-center
+                    relative group border rounded-lg p-2 cursor-pointer transition flex gap-3 items-center
                     ${activeScene?.id === scene.id ? 'bg-neon-green/10 border-neon-green' : 'bg-glass border-glass-border hover:bg-white/5'}
                 `}
             >
@@ -63,10 +63,10 @@ const SceneManager = ({ onClose }) => {
                 </div>
                 
                 <div className="flex-1 overflow-hidden">
-                    <div className={`font-bold text-sm truncate ${activeScene?.id === scene.id ? 'text-neon-green' : 'text-white'}`}>
+                    <div className={`font-medium text-sm truncate ${activeScene?.id === scene.id ? 'text-neon-green' : 'text-white'}`}>
                         {scene.name}
                     </div>
-                    <div className="text-[10px] text-text-muted">{scene.tokens?.length || 0} Tokens</div>
+                    <div className="text-[11px] text-text-muted">{scene.tokens?.length || 0} Tokens</div>
                 </div>
 
                 <button 
@@ -83,7 +83,7 @@ const SceneManager = ({ onClose }) => {
         {!isCreating ? (
             <button 
                 onClick={() => setIsCreating(true)}
-                className="w-full py-2 bg-neon-green/10 border border-neon-green/50 text-neon-green rounded font-bold hover:bg-neon-green hover:text-black transition flex items-center justify-center gap-2 text-sm"
+                className="w-full py-2 bg-neon-green/10 border border-neon-green/50 text-neon-green rounded font-medium hover:bg-neon-green hover:text-black transition flex items-center justify-center gap-2 text-sm"
             >
                 <Plus size={16} /> NOVA CENA
             </button>
@@ -92,7 +92,7 @@ const SceneManager = ({ onClose }) => {
                 <input 
                     autoFocus
                     placeholder="Nome da Cena..."
-                    className="w-full bg-black/50 border border-glass-border rounded p-2 text-white text-sm focus:border-neon-green outline-none"
+                    className="w-full bg-black/50 border border-glass-border rounded p-2 text-white text-sm focus:border-white/30 outline-none"
                     value={newSceneName}
                     onChange={e => setNewSceneName(e.target.value)}
                 />
@@ -105,7 +105,7 @@ const SceneManager = ({ onClose }) => {
 
                 <div className="flex gap-2">
                     <button onClick={() => setIsCreating(false)} className="flex-1 py-1.5 bg-glass rounded text-xs text-text-muted hover:text-white">Cancelar</button>
-                    <button onClick={handleCreate} className="flex-1 py-1.5 bg-neon-green text-black font-bold rounded text-xs hover:bg-white">CRIAR</button>
+                    <button onClick={handleCreate} className="flex-1 py-1.5 bg-white text-black font-medium rounded text-xs hover:bg-white/90">CRIAR</button>
                 </div>
             </div>
         )}

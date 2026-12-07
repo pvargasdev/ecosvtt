@@ -185,18 +185,9 @@ const AudioLibraryModal = ({ isOpen, onClose, onSelect, acceptMultiple = false, 
 
     if (!isOpen) return null;
 
-    const themeColor = 'pink'; 
-    const hoverBg = `hover:bg-${themeColor}-500/10`;
+    const hoverBg = 'hover:bg-white/5';
 
-    const buttonStyle = `
-        bg-${themeColor}-500/10 
-        text-${themeColor}-300 
-        border border-${themeColor}-500 
-        hover:bg-${themeColor}-500 
-        hover:text-black 
-        transition-all duration-200
-        font-bold flex items-center justify-center gap-2 text-xs uppercase tracking-wider
-    `;
+    const buttonStyle = 'bg-white text-black hover:bg-white/90 transition-colors font-medium flex items-center justify-center gap-2 text-xs';
     const HeaderIcon = category === 'music' ? Music : Volume2;
     const headerTitle = category === 'music' ? t('audioLibrary.musicTitle') : t('audioLibrary.sfxTitle');
     const headerSubtitle = category === 'music' ? t('audioLibrary.musicSubtitle') : t('audioLibrary.sfxSubtitle');
@@ -206,35 +197,35 @@ const AudioLibraryModal = ({ isOpen, onClose, onSelect, acceptMultiple = false, 
     const modalContent = (
         <div 
             data-ecos-window="true" 
-            className="absolute inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-200 pointer-events-auto" 
+            className="absolute inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200 pointer-events-auto" 
             onMouseDown={(e) => { 
                 e.stopPropagation(); 
                 if(e.target === e.currentTarget) onClose(); 
             }}
         >
             <div 
-                className="w-full max-w-4xl h-[70vh] min-h-[500px] bg-[#0c0c0e] border border-glass-border rounded-xl shadow-2xl flex flex-col overflow-hidden ring-1 ring-white/10 relative"
+                className="w-full max-w-4xl h-[70vh] min-h-[500px] bg-surface border border-glass-border rounded-xl shadow-2xl flex flex-col overflow-hidden ring-1 ring-white/10 relative"
                 onMouseDown={(e) => e.stopPropagation()} 
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="h-16 border-b border-glass-border flex items-center justify-between gap-3 px-4 sm:px-6 bg-gradient-to-b from-white/5 to-transparent shrink-0">
                     
                     <div className="flex items-center gap-3 shrink-0 max-w-[35%] min-w-0">
-                        <div className={`p-2 rounded-lg bg-${themeColor}-500/10 text-${themeColor}-500 hidden sm:block`}>
+                        <div className={`p-2 rounded-lg bg-white/5 text-text-secondary hidden sm:block`}>
                             <HeaderIcon size={20}/>
                         </div>
                         <div className="flex flex-col min-w-0">
-                            <h2 className="font-rajdhani font-bold text-white text-sm sm:text-lg uppercase tracking-wide whitespace-nowrap overflow-hidden text-ellipsis leading-tight">
+                            <h2 className=" font-medium text-white text-sm sm:text-lg whitespace-nowrap overflow-hidden text-ellipsis leading-tight">
                                 {headerTitle}
                             </h2>
-                            <span className={`text-[10px] font-bold text-${themeColor}-400/60 uppercase tracking-widest whitespace-nowrap overflow-hidden text-ellipsis`}>
+                            <span className={`text-[11px] font-medium text-text-muted   whitespace-nowrap overflow-hidden text-ellipsis`}>
                                 {headerSubtitle}
                             </span>
                         </div>
                     </div>
 
                     <div className="flex-1 flex justify-center min-w-0 px-2">
-                        <div className={`relative w-full max-w-md bg-black/50 border border-glass-border rounded-lg focus-within:border-${themeColor}-500 focus-within:bg-black/80 transition-all duration-300 group`}>
+                        <div className={`relative w-full max-w-md bg-black/50 border border-glass-border rounded-lg focus-within:border-white/30 focus-within:bg-black/80 transition duration-300 group`}>
                             <div className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted group-focus-within:text-white transition-colors pointer-events-none">
                                 <Search size={16} />
                             </div>
@@ -278,7 +269,7 @@ const AudioLibraryModal = ({ isOpen, onClose, onSelect, acceptMultiple = false, 
                     </div>
                 </div>
 
-                <div className="flex-1 overflow-y-auto p-2 scrollbar-thin bg-[#121214]">
+                <div className="flex-1 overflow-y-auto p-2 scrollbar-thin bg-ecos-bg">
                     {isLoading ? (
                         <div className="flex flex-col items-center justify-center h-full text-text-muted gap-4 animate-pulse">
                             <div className="w-10 h-10 rounded-full bg-white/10"></div>
@@ -288,7 +279,7 @@ const AudioLibraryModal = ({ isOpen, onClose, onSelect, acceptMultiple = false, 
                         <div className="flex flex-col items-center justify-center h-full text-text-muted opacity-40 gap-4">
                             <AudioLines size={64} strokeWidth={0.5}/>
                             <div className="text-center">
-                                <p className="font-bold">{t('audioLibrary.emptyList')}</p>
+                                <p className="font-medium">{t('audioLibrary.emptyList')}</p>
                                 <p className="text-xs mt-1">{t('audioLibrary.noFiles')}</p>
                             </div>
                         </div>
@@ -302,7 +293,7 @@ const AudioLibraryModal = ({ isOpen, onClose, onSelect, acceptMultiple = false, 
                                             className="px-6 py-2 min-h-[44px] rounded-lg bg-red-900/30 border border-red-500/50 flex justify-between items-center fade-in duration-200"
                                             onClick={(e) => e.stopPropagation()}
                                         >
-                                            <span className="text-white text-sm font-bold pl-1">{t('audioLibrary.deleteFileQuestion')}</span>
+                                            <span className="text-white text-sm font-medium pl-1">{t('audioLibrary.deleteFileQuestion')}</span>
                                             <div className="flex gap-1 shrink-0">
                                                 <button 
                                                     onClick={() => setDeletingId(null)} 
@@ -331,19 +322,19 @@ const AudioLibraryModal = ({ isOpen, onClose, onSelect, acceptMultiple = false, 
                                         key={file.id}
                                         onClick={() => handleRowClick(file.id)}
                                         className={`
-                                            relative group grid grid-cols-[1fr_100px_100px_60px] items-center px-6 py-2 min-h-[44px] rounded-lg cursor-pointer border transition-all duration-200
+                                            relative group grid grid-cols-[1fr_100px_100px_60px] items-center px-6 py-2 min-h-[44px] rounded-lg cursor-pointer border transition duration-200
                                             ${isSelected 
-                                                ? `bg-${themeColor}-500/10 border-${themeColor}-500/40`
+                                                ? 'bg-white/10 border-white/20'
                                                 : `border-transparent bg-white/0 ${hoverBg}`
                                             }
                                         `}
                                     >
                                         {isNew && (
-                                            <div className="absolute left-2 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-neon-green shadow-[0_0_8px_rgba(74,222,128,0.8)] animate-pulse" title={t('audioLibrary.recentlyAdded')}></div>
+                                            <div className="absolute left-2 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-neon-green" title={t('audioLibrary.recentlyAdded')}></div>
                                         )}
 
                                         <div className="min-w-0 pr-4 pl-2">
-                                            <span className={`text-sm font-medium truncate block ${isSelected ? 'text-white' : 'text-gray-400 group-hover:text-white'}`}>
+                                            <span className={`text-sm font-medium truncate block ${isSelected ? 'text-white' : 'text-text-secondary group-hover:text-white'}`}>
                                                 {file.name}
                                             </span>
                                         </div>
@@ -358,7 +349,7 @@ const AudioLibraryModal = ({ isOpen, onClose, onSelect, acceptMultiple = false, 
 
                                         <div className="flex justify-end items-center gap-2 col-start-4" onClick={(e) => e.stopPropagation()}>
                                             {isSelected ? (
-                                                <div className={`w-[26px] h-[26px] rounded-full flex items-center justify-center bg-${themeColor}-500 text-text-muted shadow-lg scale-in`}>
+                                                <div className={`w-[26px] h-[26px] rounded-full flex items-center justify-center bg-white text-black`}>
                                                     <Check size={12} strokeWidth={3}/>
                                                 </div>
                                             ) : (
@@ -379,7 +370,7 @@ const AudioLibraryModal = ({ isOpen, onClose, onSelect, acceptMultiple = false, 
                 </div>
 
                 {acceptMultiple && selectedIds.size > 0 && (
-                    <div className="shrink-0 p-4 border-t border-glass-border bg-[#0c0c0e]/95 backdrop-blur flex items-center justify-center gap-6 animate-in slide-in-from-bottom-2 duration-200 z-20 shadow-[0_-5px_20px_rgba(0,0,0,0.3)]">
+                    <div className="shrink-0 p-4 border-t border-glass-border bg-surface/95 backdrop-blur flex items-center justify-center gap-6 animate-in slide-in-from-bottom-2 duration-200 z-20 shadow-[0_-5px_20px_rgba(0,0,0,0.3)]">
                         <span className="text-sm text-text-muted">
                             {t('audioLibrary.selectedCount', { count: selectedIds.size })}
                         </span>

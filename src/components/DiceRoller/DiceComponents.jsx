@@ -47,9 +47,9 @@ export const Die = ({ type, value, isRolling, index, onRemove, isMax, isMin, sho
   
   const animationDelay = isRolling ? `${index * 0.05}s` : '0s';
 
-  let containerClass = "relative w-16 h-16 flex items-center justify-center transition-all duration-500 select-none";
-  let iconClass = "w-full h-full transition-all duration-300";
-  let textClass = "absolute inset-0 flex items-center justify-center font-rajdhani font-bold text-2xl drop-shadow-[0_2px_4px_rgba(0,0,0,1)] z-10 pointer-events-none transition-colors duration-300";
+  let containerClass = "relative w-16 h-16 flex items-center justify-center transition duration-500 select-none";
+  let iconClass = "w-full h-full transition duration-300";
+  let textClass = "absolute inset-0 flex items-center justify-center font-medium text-2xl drop-shadow-[0_2px_4px_rgba(0,0,0,1)] z-10 pointer-events-none transition-colors duration-300";
 
   if (isRolling) {
     containerClass += " opacity-90 animate-shake-blur";
@@ -58,12 +58,12 @@ export const Die = ({ type, value, isRolling, index, onRemove, isMax, isMin, sho
   } 
 
   else {
-    containerClass += " cursor-pointer hover:scale-105 group animate-pop-in";
+    containerClass += " cursor-pointer group animate-pop-in";
 
     if (showResult && value == 20) {
-      containerClass += " scale-110 z-10";
-      iconClass += " text-neon-purple drop-shadow-[0_0_10px_rgba(191,0,255,1)]";
-      textClass += " text-white drop-shadow-[0_0_10px_rgba(191,0,255,1)]";
+      containerClass += " z-10";
+      iconClass += " text-neon-purple";
+      textClass += " text-white";
     } else if (showResult && isMin && showSmaller) {
       containerClass += " opacity-60 scale-95";
       iconClass += " text-neon-purple";
@@ -73,7 +73,7 @@ export const Die = ({ type, value, isRolling, index, onRemove, isMax, isMin, sho
       textClass += " text-white";
     }
 
-    iconClass += " group-hover:text-red-500 group-hover:drop-shadow-[0_0_10px_rgba(239,68,68,0.8)] group-hover:scale-95";
+    iconClass += " group-hover:text-red-500";
     textClass += " group-hover:text-red-100";
   }
 
@@ -93,7 +93,7 @@ export const Die = ({ type, value, isRolling, index, onRemove, isMax, isMin, sho
       )}
       
       {value === null && !isRolling && (
-        <span className="absolute inset-0 flex items-center justify-center font-rajdhani font-bold text-xs text-neon-purple/60 group-hover:text-red-500/60 pointer-events-none pb-0.5 transition-colors">
+        <span className="absolute inset-0 flex items-center justify-center font-medium text-xs text-neon-purple/60 group-hover:text-red-500/60 pointer-events-none pb-0.5 transition-colors">
           {type}
         </span>
       )}
@@ -106,13 +106,13 @@ export const DieSelector = ({ type, count, onClick }) => {
   return (
     <button 
       onClick={onClick}
-      className="relative group flex flex-col items-center justify-center w-12 h-12 bg-white/5 border border-white/10 rounded-lg hover:bg-neon-purple/10 hover:border-neon-purple active:scale-95 transition-all"
+      className="relative group flex flex-col items-center justify-center w-12 h-12 bg-white/5 border border-white/10 rounded-lg hover:bg-neon-purple/10 hover:border-neon-purple active:scale-95 transition"
     >
-      <IconComponent className="w-6 h-6 text-text-muted group-hover:text-neon-purple transition-colors" />
-      <span className="text-[9px] uppercase font-bold text-text-muted mt-1 group-hover:text-white transition-colors">{type}</span>
+      <IconComponent className="w-6 h-6 text-text-muted group-hover:text-text-main transition-colors" />
+      <span className="text-[11px] font-medium text-text-muted mt-1 group-hover:text-white transition-colors">{type}</span>
       
       {count > 0 && (
-        <div className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-neon-purple text-black text-[10px] font-bold rounded-full flex items-center justify-center shadow-lg border border-black animate-in zoom-in duration-200">
+        <div className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-neon-purple text-black text-[11px] font-medium rounded-full flex items-center justify-center shadow-lg border border-black animate-in zoom-in duration-200">
             {count}
         </div>
       )}

@@ -1,19 +1,21 @@
 import React from 'react';
 import { useHoverTip } from './useHoverTip';
+import { Knob } from '../../ui/controls';
 
 // Peças visuais compartilhadas pela barra superior e pela barra contextual.
+// Controles de 32px; a única cor é a do modo ativo (segmentado de modos, interruptor e
+// borda da barra contextual). Botões de janela ativos usam só um passo de superfície.
 
-export const ToolbarDivider = () => <div className="w-px h-6 bg-white/10 mx-1 shrink-0" />;
+export const ToolbarDivider = () => <div className="mx-1 h-5 w-px shrink-0 bg-white/10" />;
 
-// Dica que aparece abaixo do botão (título + atalho), no lugar do title nativo.
-// A visibilidade vem de useHoverTip (some ao clicar).
+// Dica abaixo do botão (título + atalho). A visibilidade vem de useHoverTip (some ao clicar).
 export const Tooltip = ({ label, shortcut, align = 'center', visible }) => {
     if (!label) return null;
     const pos = align === 'right' ? 'right-0' : align === 'left' ? 'left-0' : 'left-1/2 -translate-x-1/2';
     return (
-        <span className={`pointer-events-none absolute top-full mt-2.5 ${pos} z-[70] flex items-center gap-2 whitespace-nowrap rounded-md border border-glass-border bg-black/95 px-2 py-1 text-[11px] font-medium normal-case tracking-normal text-white shadow-lg transition-all duration-150 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-1'}`}>
+        <span className={`pointer-events-none absolute top-full mt-2 ${pos} z-[70] flex items-center gap-2 whitespace-nowrap rounded-md border border-glass-border bg-raised px-2 py-1 text-xs font-normal text-text-main shadow-lg transition-[opacity,transform] duration-150 ${visible ? 'translate-y-0 opacity-100' : '-translate-y-1 opacity-0'}`}>
             {label}
-            {shortcut && <kbd className="rounded border border-white/15 bg-white/10 px-1 font-mono text-[10px] text-gray-300">{shortcut}</kbd>}
+            {shortcut && <kbd className="rounded border border-white/15 bg-white/5 px-1 font-mono text-[11px] text-text-secondary">{shortcut}</kbd>}
         </span>
     );
 };
@@ -34,8 +36,8 @@ export const TipButton = ({ tip, shortcut, tipAlign, className, style, children,
     );
 };
 
-// Botão de ícone padrão da barra. `accent` colore o estado ativo.
-export const ToolbarButton = ({ icon, label, shortcut, active = false, accent = '#ffffff', onClick, disabled, danger, tooltipAlign, children }) => {
+// Botão de ícone padrão da barra.
+export const ToolbarButton = ({ icon, label, shortcut, active = false, onClick, disabled, danger, tooltipAlign, children }) => {
     const Icon = icon;
     return (
         <TipButton
@@ -46,12 +48,13 @@ export const ToolbarButton = ({ icon, label, shortcut, active = false, accent = 
             tip={label}
             shortcut={shortcut}
             tipAlign={tooltipAlign}
-            className={`flex h-9 min-w-9 items-center justify-center gap-2 rounded-lg px-2 transition-colors disabled:pointer-events-none disabled:opacity-30 ${
-                active ? '' : danger ? 'text-text-muted hover:bg-red-500/15 hover:text-red-400' : 'text-text-muted hover:bg-white/10 hover:text-white'
+            className={`flex h-8 min-w-8 items-center justify-center gap-2 rounded-lg px-2 transition-colors disabled:pointer-events-none disabled:opacity-30 ${
+                active ? 'bg-white/10 text-text-main '
+                    : danger ? 'text-text-muted hover:bg-red-500/15 hover:text-red-400'
+                        : 'text-text-muted hover:bg-white/5 hover:text-text-main'
             }`}
-            style={active ? { color: accent, background: `${accent}1f`, boxShadow: `inset 0 0 0 1px ${accent}33` } : undefined}
         >
-            {Icon && <Icon size={18} />}
+            {Icon && <Icon size={16} />}
             {children}
         </TipButton>
     );
@@ -67,18 +70,18 @@ const SegmentItem = ({ item, active, showLabel, onChange }) => {
             aria-label={item.label}
             tip={showLabel ? (item.shortcut ? item.hint || item.label : null) : item.label}
             shortcut={item.shortcut}
-            className={`flex h-8 items-center gap-2 rounded-md px-2.5 text-xs font-bold transition-all disabled:pointer-events-none disabled:opacity-30 ${active ? 'shadow-sm' : 'text-text-muted hover:bg-white/10 hover:text-white'}`}
-            style={active ? { color: item.accent, background: `${item.accent}24`, boxShadow: `inset 0 0 0 1px ${item.accent}40` } : undefined}
+            className={`flex h-7 items-center gap-2 rounded-md px-2 text-[13px] transition-colors disabled:pointer-events-none disabled:opacity-30 ${active ? '' : 'text-text-muted hover:bg-white/5 hover:text-text-main'}`}
+            style={active ? { color: item.accent, background: `${item.accent}1a` } : undefined}
         >
             <Icon size={16} className="shrink-0" />
-            {showLabel && <span className="whitespace-nowrap font-rajdhani text-[13px] uppercase tracking-wider">{item.label}</span>}
+            {showLabel && <span className="whitespace-nowrap">{item.label}</span>}
         </TipButton>
     );
 };
 
 // Grupo segmentado: o item ativo mostra o rótulo; os outros só o ícone (com dica).
 export const SegmentedControl = ({ items, value, onChange, showAllLabels = false }) => (
-    <div className="flex items-center gap-0.5 rounded-lg bg-black/40 p-1">
+    <div className="flex items-center gap-0.5 rounded-lg bg-white/5 p-0.5">
         {items.map(item => {
             const active = item.id === value;
             return <SegmentItem key={item.id} item={item} active={active} showLabel={active || showAllLabels} onChange={onChange} />;
@@ -86,29 +89,26 @@ export const SegmentedControl = ({ items, value, onChange, showAllLabels = false
     </div>
 );
 
-// Interruptor com rótulo (liga/desliga).
-export const Switch = ({ checked, onChange, label, accent = '#fde047', title }) => (
+// Interruptor com rótulo (liga/desliga), na cor do modo.
+export const Switch = ({ checked, onChange, label, accent, title }) => (
     <TipButton
         onClick={() => onChange(!checked)}
         aria-pressed={checked}
         tip={title}
         tipAlign="left"
-        className="flex h-8 items-center gap-2 rounded-md px-2 text-xs font-bold text-text-muted transition hover:bg-white/10 hover:text-white"
+        className="flex h-8 items-center gap-2 rounded-lg px-2 text-[13px] text-text-secondary transition-colors hover:bg-white/5 hover:text-text-main"
     >
-        <span className="relative h-4 w-7 rounded-full transition-colors" style={{ background: checked ? accent : 'rgba(255,255,255,0.15)' }}>
-            <span className={`absolute top-0.5 h-3 w-3 rounded-full bg-white shadow transition-all ${checked ? 'left-[14px]' : 'left-0.5'}`} />
-        </span>
-        <span className="font-rajdhani text-[13px] uppercase tracking-wider" style={checked ? { color: accent } : undefined}>{label}</span>
+        <Knob checked={checked} accent={accent} />
+        <span>{label}</span>
     </TipButton>
 );
 
 // Barra contextual (abaixo da principal) com as ferramentas do modo atual. Não repete
-// o nome do modo (ele já está destacado na barra principal); a borda na cor do modo
-// liga visualmente as duas.
+// o nome do modo; a borda na cor do modo liga visualmente as duas barras.
 export const ContextBar = ({ accent, children }) => (
     <div
         data-context-bar=""
-        className="relative flex items-center gap-1 rounded-xl border bg-black/85 p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-sm animate-in fade-in slide-in-from-top-2 duration-200"
+        className="relative flex items-center gap-1 rounded-xl border bg-surface/95 p-1 shadow-lg backdrop-blur-sm animate-in fade-in slide-in-from-top-1 duration-150"
         style={{ borderColor: `${accent}40` }}
     >
         {children}

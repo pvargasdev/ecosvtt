@@ -57,9 +57,9 @@ const PlayerBar = () => {
     if (!activeTrack) return null;
 
     return (
-        <div className="h-16 bg-[#080808]/95 border-t border-glass-border backdrop-blur-xl flex items-center justify-between px-4 shrink-0 relative overflow-hidden shadow-[0_-5px_20px_rgba(0,0,0,0.5)] z-50 w-full">
+        <div className="h-16 bg-surface/95 border-t border-glass-border backdrop-blur-sm flex items-center justify-between px-4 shrink-0 relative overflow-hidden shadow-[0_-5px_20px_rgba(0,0,0,0.5)] z-50 w-full">
             
-            <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-pink-500/40 to-transparent"></div>
+            <div className="absolute top-0 left-0 w-full h-px bg-white/10"></div>
 
             <div className="flex items-center gap-3 overflow-hidden min-w-0 max-w-[60%]">
                 <div className={`w-10 h-10 rounded-full flex items-center justify-center bg-white/5 border border-white/10 shrink-0 ${activeTrack.isPlaying ? 'animate-[spin_4s_linear_infinite]' : ''}`}>
@@ -67,10 +67,10 @@ const PlayerBar = () => {
                 </div>
                 
                 <div className="flex flex-col min-w-0">
-                    <div className="text-sm font-bold text-white truncate font-rajdhani tracking-wide">
+                    <div className="text-sm font-medium text-white truncate ">
                         {activeTrack.title || t('soundboard.selecting')}
                     </div>
-                    <div className="text-[10px] text-pink-400 font-mono tracking-wider flex items-center gap-1 opacity-80">
+                    <div className="text-[11px] text-accent font-mono flex items-center gap-1 opacity-80">
                         <Music size={8} />
                         {formatTime(progress)} / {formatTime(activeTrack.duration)}
                     </div>
@@ -86,7 +86,7 @@ const PlayerBar = () => {
                     
                     <div className="w-24 h-1.5 bg-white/10 rounded-full relative overflow-hidden group-hover:bg-white/20 transition-colors">
                         <div 
-                            className="absolute top-0 left-0 h-full bg-white group-hover:bg-pink-500 transition-colors"
+                            className="absolute top-0 left-0 h-full bg-white group-hover:bg-accent transition-colors"
                             style={{ width: `${isMuted ? 0 : localVolume}%` }}
                         />
                         <input 
@@ -103,10 +103,10 @@ const PlayerBar = () => {
                 <button 
                     onClick={togglePlayPause}
                     className={`
-                        w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 shadow-lg
+                        w-10 h-10 rounded-full flex items-center justify-center transition duration-200 shadow-lg
                         ${activeTrack.isPlaying 
-                            ? 'bg-white text-black hover:bg-white hover:shadow-[0_0_15px_rgba(256,256,256,0.5)]' 
-                            : 'bg-white text-black hover:bg-white hover:shadow-[0_0_15px_rgba(256,256,256,0.5)]'
+                            ? 'bg-white text-black hover:bg-white' 
+                            : 'bg-white text-black hover:bg-white'
                         }
                     `}
                     title={activeTrack.isPlaying ? t('soundboard.pause') : t('soundboard.play')}

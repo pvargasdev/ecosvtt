@@ -23,7 +23,7 @@ const SplashScreen = ({ onComplete }) => {
 
     const getScale = () => {
         if (status === 'entering') return 'scale-90';
-        if (status === 'exiting') return 'scale-110';
+        if (status === 'exiting') return '';
         return 'scale-100';
     };
 
@@ -31,15 +31,15 @@ const SplashScreen = ({ onComplete }) => {
         <div className="fixed inset-0 z-[100] bg-black flex flex-col items-center justify-center overflow-hidden">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_#242424_0%,_#000000_100%)] opacity-60" />
             
-            <div className={`relative transition-all duration-1000 ease-out-expo flex flex-col items-center ${getOpacity()} ${getScale()}`}>
+            <div className={`relative transition duration-1000 ease-out-expo flex flex-col items-center ${getOpacity()} ${getScale()}`}>
                 <img 
                     src={LogoPNG} 
                     alt="EcosVTT" 
-                    className="h-32 w-auto mb-6 drop-shadow-[0_0_30px_rgba(255,255,255,0.1)]"
+                    className="h-32 w-auto mb-6"
                 />
                 
                 <div className="w-48 h-0.5 bg-white/5 rounded-full overflow-hidden relative mt-4">
-                    <div className="absolute inset-y-0 left-0 bg-[#c4c4c4] animate-loading-bar rounded-full shadow-[0_0_10px_#22c55e]" />
+                    <div className="absolute inset-y-0 left-0 bg-[#c4c4c4] animate-loading-bar rounded-full" />
                 </div>
             </div>
         </div>

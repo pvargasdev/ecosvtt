@@ -18,7 +18,7 @@ const NetworkCompatibility = ({ compact = false, className = '' }) => {
     if (status === 'checking') {
         if (compact) return null;
         return (
-            <div className={`flex items-center gap-2 text-[11px] text-gray-500 ${className}`}>
+            <div className={`flex items-center gap-2 text-[11px] text-text-muted ${className}`}>
                 <Loader2 size={12} className="animate-spin" /> {t('netcheck.checking')}
             </div>
         );
@@ -30,7 +30,7 @@ const NetworkCompatibility = ({ compact = false, className = '' }) => {
 
     if (status === 'ok') {
         return (
-            <div className={`flex items-center gap-2 text-[11px] text-gray-500 ${className}`} title={t('netcheck.okDetail')}>
+            <div className={`flex items-center gap-2 text-[11px] text-text-muted ${className}`} title={t('netcheck.okDetail')}>
                 <Icon size={13} className={style.color} /> {t('netcheck.ok')}
             </div>
         );
@@ -40,8 +40,8 @@ const NetworkCompatibility = ({ compact = false, className = '' }) => {
         <div className={`flex items-start gap-3 px-4 py-3 rounded-lg border text-left max-w-xl ${style.box} ${className}`}>
             <Icon size={18} className={`${style.color} shrink-0 mt-0.5`} />
             <div>
-                <p className={`text-xs font-bold ${style.color}`}>{t(`netcheck.${status}Title`)}</p>
-                <p className="text-[11px] text-gray-400 mt-1 leading-relaxed">{t(`netcheck.${status}Detail`)}</p>
+                <p className={`text-xs font-medium ${style.color}`}>{t(`netcheck.${status}Title`)}</p>
+                <p className="text-[11px] text-text-secondary mt-1 leading-relaxed">{t(`netcheck.${status}Detail`)}</p>
             </div>
         </div>
     );
