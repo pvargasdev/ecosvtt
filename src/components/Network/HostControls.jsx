@@ -19,7 +19,7 @@ export const CopyCodeButton = ({ code, className = '' }) => {
     return (
         <button onClick={copy} className={`flex items-center gap-2 transition ${className}`} title={t('host.copyCode')}>
             <span className="font-mono font-medium ">{code}</span>
-            {copied ? <Check size={14} className="text-neon-green" /> : <Copy size={14} className="opacity-60" />}
+            {copied ? <Check size={14} className="text-accent" /> : <Copy size={14} className="opacity-60" />}
         </button>
     );
 };
@@ -60,14 +60,14 @@ const HostControls = () => {
     return (
         <div className="flex items-center gap-1">
             <div className="flex items-center gap-2 px-2" title={isOnline ? t('host.roomOpen') : t('host.roomConnecting')}>
-                {isOnline ? <Wifi size={14} className="text-neon-blue" /> : <WifiOff size={14} className="text-yellow-400 animate-pulse" />}
+                {isOnline ? <Wifi size={14} className="text-accent" /> : <WifiOff size={14} className="text-yellow-400 animate-pulse" />}
                 {roomCode && <CopyCodeButton code={roomCode} className="text-xs text-white hover:text-text-main" />}
             </div>
 
             <div className="relative" ref={buttonRef}>
                 <button
                     onClick={togglePanel}
-                    className={`flex items-center gap-1.5 px-2 py-2 rounded hover:bg-white/10 transition ${isOpen ? 'text-neon-blue bg-white/10' : 'text-text-muted'}`}
+                    className={`flex items-center gap-1.5 px-2 py-2 rounded hover:bg-white/10 transition ${isOpen ? 'text-text-main bg-white/10' : 'text-text-muted'}`}
                     title={t('host.players')}
                 >
                     <Users size={18} />
@@ -82,7 +82,7 @@ const HostControls = () => {
                         style={{ position: 'fixed', top: panelPos.top, left: panelPos.left }}
                         onMouseDown={e => e.stopPropagation()}
                         onWheel={e => e.stopPropagation()}
-                        className="w-72 bg-black/90 border border-glass-border backdrop-blur-sm rounded-xl shadow-2xl z-[60] overflow-hidden animate-in fade-in pointer-events-auto cursor-default"
+                        className="w-72 bg-surface/95 border border-glass-border backdrop-blur-sm rounded-xl shadow-2xl z-[60] overflow-hidden animate-in fade-in pointer-events-auto cursor-default"
                     >
                         <div className="p-3 border-b border-glass-border bg-white/5 flex justify-between items-center">
                             <h3 className=" font-medium text-white text-sm flex items-center gap-2"><Users size={14} /> {t('host.players')}</h3>

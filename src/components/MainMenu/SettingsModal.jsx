@@ -7,7 +7,7 @@ const LanguageOption = ({ label, sublabel, isActive, onClick }) => (
         onClick={onClick}
         className={`w-full flex items-center justify-between px-4 py-3 rounded-lg border transition text-left ${
             isActive
-                ? 'border-neon-green/60 bg-neon-green/10 text-white'
+                ? 'border-white/20 bg-white/10 text-text-main'
                 : 'border-white/5 bg-white/[0.02] text-text-secondary hover:text-white hover:border-white/15 hover:bg-white/5'
         }`}
     >
@@ -15,7 +15,7 @@ const LanguageOption = ({ label, sublabel, isActive, onClick }) => (
             <span className=" font-medium text-sm ">{label}</span>
             {sublabel && <span className="text-[11px] text-text-muted ">{sublabel}</span>}
         </span>
-        {isActive && <Check size={16} className="text-neon-green shrink-0" />}
+        {isActive && <Check size={16} className="text-accent shrink-0" />}
     </button>
 );
 
@@ -34,7 +34,7 @@ const SettingsModal = ({ onClose }) => {
             <div className="bg-ecos-bg border border-white/10 rounded-xl shadow-2xl w-full max-w-md overflow-hidden" onMouseDown={e => e.stopPropagation()}>
                 <div className="px-6 py-4 border-b border-white/10 bg-white/5 flex items-center justify-between">
                     <h2 className="text-lg font-medium text-white flex items-center gap-2">
-                        <Settings size={18} className="text-neon-green" /> {t('settings.title')}
+                        <Settings size={16} className="text-text-secondary" /> {t('settings.title')}
                     </h2>
                     <button onClick={onClose} className="p-1 rounded text-text-muted hover:text-white hover:bg-white/10 transition" title={t('common.close')}>
                         <X size={16} />

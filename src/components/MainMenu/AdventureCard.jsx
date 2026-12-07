@@ -10,7 +10,6 @@ const AdventureCard = ({ adventure, onPlay, onEdit, onDuplicate, onDelete, onExp
     const [showMenu, setShowMenu] = useState(false);
     const t = useTranslation();
 
-    const advId = adventure?.id || "unknown";
     const advName = adventure?.name || t('common.untitled');
 
     useEffect(() => {
@@ -34,20 +33,9 @@ const AdventureCard = ({ adventure, onPlay, onEdit, onDuplicate, onDelete, onExp
         };
     }, [adventure?.coverImageId]);
 
-    const getPlaceholderGradient = (id) => {
-        const colors = [
-            'from-green-900/20 to-black',
-            'from-zinc-900/20 to-black',
-            'from-emerald-900/20 to-black',
-        ];
-        const code = (typeof id === 'string' ? id : String(id)).charCodeAt(0) || 0;
-        const index = code % colors.length;
-        return colors[index];
-    };
-
     return (
         <div 
-            className="group relative aspect-[3/4] bg-white/5 rounded-xl overflow-hidden hover:shadow-2xl transition duration-300 cursor-pointer flex flex-col border border-white/5 hover:border-white/10 hover:-translate-y-1 hover:shadow-neon-green/10"
+            className="group relative aspect-[3/4] bg-white/5 rounded-xl overflow-hidden transition-colors duration-200 cursor-pointer flex flex-col border border-white/5 hover:border-white/10 hover:-translate-y-1 hover:shadow-neon-green/10"
             onClick={adventure?.missing || isOpening ? undefined : onPlay}
             onMouseLeave={() => setShowMenu(false)}
             title={fileMode ? adventure?.path : undefined}
@@ -72,7 +60,7 @@ const AdventureCard = ({ adventure, onPlay, onEdit, onDuplicate, onDelete, onExp
             )}
             {isOpening && (
                 <div className="absolute inset-0 z-30 bg-black/70 flex flex-col items-center justify-center gap-2">
-                    <Loader2 size={28} className="animate-spin text-neon-green" />
+                    <Loader2 size={28} className="animate-spin text-text-secondary" />
                     <span className="text-[11px] font-medium text-text-secondary">{t('files.opening')}</span>
                 </div>
             )}
@@ -84,8 +72,8 @@ const AdventureCard = ({ adventure, onPlay, onEdit, onDuplicate, onDelete, onExp
                         className="w-full h-full object-cover opacity-70 group-hover:opacity-100 transition duration-700"
                     />
                 ) : (
-                    <div className={`w-full h-full bg-gradient-to-br ${getPlaceholderGradient(advId)} flex items-center justify-center`}>
-                        <span className="text-5xl font-medium text-white/5 select-none  group-hover:text-white/20 transition-colors">
+                    <div className="w-full h-full bg-raised flex items-center justify-center">
+                        <span className="text-5xl font-medium text-white/10 select-none group-hover:text-white/20 transition-colors">
                             {advName.substring(0, 2)}
                         </span>
                     </div>

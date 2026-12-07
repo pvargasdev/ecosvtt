@@ -10,177 +10,177 @@ common.rename,Renomear,Rename
 common.edit,Editar,Edit
 common.close,Fechar,Close
 common.back,Voltar,Back
-common.untitled,Sem Nome,Untitled
-common.searchPlaceholder,Buscar...,Search...
-common.changeImage,Trocar Imagem,Change Image
-common.chooseImage,Escolher Imagem,Choose Image
+common.untitled,Sem nome,Untitled
+common.searchPlaceholder,Buscar,Search
+common.changeImage,Trocar imagem,Change image
+common.chooseImage,Escolher imagem,Choose image
 common.folder,Pasta,Folder
-common.newFolder,Nova Pasta,New Folder
-common.createFolder,Criar Pasta,Create Folder
-common.currentFolder,Pasta Atual,Current Folder
+common.newFolder,Nova pasta,New folder
+common.createFolder,Criar pasta,Create folder
+common.currentFolder,Pasta atual,Current folder
 common.moveToParentFolder,Mover para pasta acima,Move to parent folder
 common.loading,Carregando...,Loading...
-common.confirmDelete,Confirmar Exclusão,Confirm Deletion
-common.copySuffix,{name} (Cópia),{name} (Copy)
+common.confirmDelete,Confirmar exclusão,Confirm deletion
+common.copySuffix,{name} (cópia),{name} (copy)
 settings.title,Configurações,Settings
 settings.language,Idioma,Language
 settings.languageSystem,Idioma do sistema,System language
-mainMenu.gmScreenTitle,Tela do Mestre,GM Screen
-mainMenu.gmWaiting,Aguardando Seleção de Aventura,Waiting for Adventure Selection
-mainMenu.fullscreen,Tela Cheia (F11),Fullscreen (F11)
-mainMenu.defaultAdventureName,Nova Aventura,New Adventure
+mainMenu.gmScreenTitle,Tela do mestre,GM screen
+mainMenu.gmWaiting,Aguardando seleção de aventura,Waiting for adventure selection
+mainMenu.fullscreen,Tela cheia (F11),Fullscreen (F11)
+mainMenu.defaultAdventureName,Nova aventura,New adventure
 mainMenu.importError,Erro ao importar aventura.,Failed to import adventure.
-mainMenu.gmWindowOpen,Janela do Mestre Aberta,GM Window Open
-mainMenu.openGmWindow,Abrir Janela do Mestre,Open GM Window
-mainMenu.gmScreenButton,Tela do Mestre,GM Screen
+mainMenu.gmWindowOpen,Tela do mestre aberta,GM screen open
+mainMenu.openGmWindow,Abrir tela do mestre,Open GM screen
+mainMenu.gmScreenButton,Tela do mestre,GM screen
 mainMenu.import,Importar,Import
-mainMenu.newAdventure,Nova Aventura,New Adventure
-mainMenu.createTitle,Criar Nova Campanha,Create New Campaign
-mainMenu.adventureNamePlaceholder,Nome da aventura...,Adventure name...
-mainMenu.deleteTitle,Excluir Aventura?,Delete Adventure?
+mainMenu.newAdventure,Nova aventura,New adventure
+mainMenu.createTitle,Criar nova aventura,Create new adventure
+mainMenu.adventureNamePlaceholder,Nome da aventura,Adventure name
+mainMenu.deleteTitle,Excluir aventura?,Delete adventure?
 mainMenu.deleteMessage,Esta ação é irreversível e apagará todos os dados desta aventura.,This action cannot be undone and will erase all data from this adventure.
-mainMenu.quit,Sair do Programa,Quit
+mainMenu.quit,Sair do programa,Quit
 adventureCard.settings,Configurações,Settings
 adventureCard.export,Exportar (.zip),Export (.zip)
-adventureCard.sceneCount,{count} Cenas,{count} Scenes
-adventureCard.sceneCount_one,{count} Cena,{count} Scene
+adventureCard.sceneCount,{count} cenas,{count} scenes
+adventureCard.sceneCount_one,{count} cena,{count} scene
 adventureCard.lastModified,Última modificação,Last modified
 editAdventure.saveImageError,Não foi possível salvar a imagem.,Could not save the image.
 editAdventure.processImageError,Erro ao processar imagem.,Failed to process image.
 editAdventure.nameRequired,O nome da aventura é obrigatório.,Adventure name is required.
 editAdventure.cover,Capa,Cover
-editAdventure.removeCover,Remover Capa,Remove Cover
-editAdventure.adventureCover,Capa da Aventura,Adventure Cover
+editAdventure.removeCover,Remover capa,Remove cover
+editAdventure.adventureCover,Capa da aventura,Adventure cover
 editAdventure.clickOrDrag,Clique ou arraste,Click or drag
-editAdventure.title,Editar Aventura,Edit Adventure
+editAdventure.title,Editar aventura,Edit adventure
 editAdventure.subtitle,Personalize os detalhes da sua aventura.,Customize your adventure's details.
-editAdventure.nameLabel,Nome da Aventura,Adventure Name
+editAdventure.nameLabel,Nome da aventura,Adventure name
 common.confirmation,Confirmação,Confirmation
-library.title,Biblioteca de Tokens,Token Library
-scenes.title,Cenas & Mapas,Scenes & Maps
-scenes.newScene,Nova Cena,New Scene
-scenes.createScene,Criar Cena,Create Scene
+library.title,Biblioteca de tokens,Token library
+scenes.title,Cenas e mapas,Scenes and maps
+scenes.newScene,Nova cena,New scene
+scenes.createScene,Criar cena,Create scene
 scenes.root,Raiz,Root
-scenes.goUp,Subir Nível,Go Up
-scenes.dropToMoveUp,Soltar para Mover Acima,Drop to Move Up
+scenes.goUp,Subir nível,Go up
+scenes.dropToMoveUp,Soltar para mover acima,Drop to move up
 scenes.empty,Vazio,Empty
-scenes.namePlaceholder,Nome...,Name...
-scenes.deleteFolderQuestion,Excluir Pasta?,Delete Folder?
-scenes.deleteSceneQuestion,Excluir Cena?,Delete Scene?
+scenes.namePlaceholder,Nome,Name
+scenes.deleteFolderQuestion,Excluir pasta?,Delete folder?
+scenes.deleteSceneQuestion,Excluir cena?,Delete scene?
 scenes.defaultFirstScene,Cena 1,Scene 1
-mapConfig.title,Imagem de Fundo,Background Image
+mapConfig.title,Imagem de fundo,Background image
 mapConfig.scale,Escala (%),Scale (%)
 mapConfig.reset,Resetar,Reset
 mapConfig.resetTitle,Resetar para 100%,Reset to 100%
 mapConfig.optimizedNotice,Imagem original ({width}×{height}px) otimizada para melhor desempenho. O tamanho no mapa foi mantido.,Original image ({width}×{height}px) optimized for better performance. Its size on the map was preserved.
 help.title,Comandos,Controls
 help.keys.dragEmpty,Arrastar no vazio,Drag on empty space
-help.keys.middleClickSpace,Botão do meio / Espaço,Middle click / Space
+help.keys.middleClickSpace,Botão do meio ou espaço,Middle click or space
 help.keys.scroll,Scroll,Scroll
 help.keys.touchpadTwoFingers,Touchpad: 2 dedos,Touchpad: 2 fingers
 help.keys.touchpadPinch,Touchpad: pinça,Touchpad: pinch
 help.keys.doubleClick,Clique duplo,Double click
-help.keys.ctrlClick,Ctrl + Clique,Ctrl + Click
+help.keys.ctrlClick,Ctrl + clique,Ctrl + click
 help.panView,Mover a tela,Pan view
-help.zoom,Zoom In / Zoom Out,Zoom in / out
+help.zoom,Aproximar e afastar,Zoom in and out
 help.keyboardZoom,Zoom pelo teclado,Keyboard zoom
-help.fullscreen,Tela Cheia,Fullscreen
-help.hideUi,Esconder UI,Hide UI
-help.fitView,Ajustar Tela,Fit view
-help.pin,Criar/Editar Pin,Create/Edit Pin
-help.multiSelect,Seleção Múltipla,Multi-select
+help.fullscreen,Tela cheia,Fullscreen
+help.hideUi,Esconder a interface,Hide the interface
+help.fitView,Ajustar tela,Fit view
+help.pin,Criar ou editar pin,Create or edit pin
+help.multiSelect,Seleção múltipla,Multi-select
 help.copyPaste,"Copiar, colar e duplicar (tokens, névoa, pins, luzes e paredes)","Copy, paste and duplicate (tokens, fog, pins, lights and walls)"
-help.mirror,Espelhar Token,Mirror Token
-help.rotate,Rotacionar Token,Rotate Token
-help.resize,Aumentar/Diminuir Token,Enlarge/Shrink Token
-help.deleteSelection,Excluir Seleção,Delete Selection
+help.mirror,Espelhar token,Mirror token
+help.rotate,Rotacionar token,Rotate token
+help.resize,Aumentar/diminuir token,Enlarge/shrink token
+help.deleteSelection,Excluir seleção,Delete selection
 colors.white,Branco,White
 colors.black,Preto,Black
 colors.red,Vermelho,Red
 colors.blue,Azul,Blue
 colors.green,Verde,Green
 colors.yellow,Amarelo,Yellow
-toolbar.select,Modo Seleção,Select Mode
-toolbar.fogOfWar,Fog of War,Fog of War
+toolbar.select,Modo seleção,Select mode
+toolbar.fogOfWar,Fog of war,Fog of war
 toolbar.brush,Pincel,Brush
 toolbar.eraser,Borracha,Eraser
 toolbar.size,Tamanho,Size
-toolbar.noScene,Sem Cena,No Scene
-toolbar.hidePins,Ocultar Pins,Hide Pins
-toolbar.showPins,Mostrar Pins,Show Pins
-toolbar.background,Configurar Fundo,Background Settings
+toolbar.noScene,Sem cena,No scene
+toolbar.hidePins,Pins visíveis,Pins shown
+toolbar.showPins,Pins ocultos,Pins hidden
+toolbar.background,Configurar fundo,Background settings
 toolbar.library,Biblioteca,Library
 toolbar.soundboard,Soundboard,Soundboard
 toolbar.dice,Dados,Dice
 toolbar.help,Ajuda,Help
 toolbar.leave,Sair,Leave
 toolbar.leaveAdventureQuestion,Sair da aventura?,Leave the adventure?
-board.gmView,Visão do Mestre,GM View
-board.drawNeedsBackground,É necessário configurar uma imagem de fundo para desenhar!,You need to set a background image to draw!
-pins.addPin,Adicionar Pin,Add Pin
-pins.goToScene,Ir para Cena,Go to Scene
-pins.newPin,Novo Pin,New Pin
-pins.editPin,Editar Pin,Edit Pin
+board.gmView,Tela do mestre,GM screen
+board.drawNeedsBackground,Adicione uma imagem de fundo para desenhar,Add a background image to draw
+pins.addPin,Adicionar pin,Add pin
+pins.goToScene,Ir para cena,Go to scene
+pins.newPin,Novo pin,New pin
+pins.editPin,Editar pin,Edit pin
 pins.titleLabel,Título,Title
-pins.description,Descrição (Hover),Description (Hover)
-pins.sceneLink,Link para Cena (Opcional),Link to Scene (Optional)
-pins.none,-- Nenhum --,-- None --
+pins.description,Descrição (aparece ao passar o mouse),Description (shown on hover)
+pins.sceneLink,Link para cena (opcional),Link to scene (optional)
+pins.none,Nenhuma,None
 pins.icon,Ícone,Icon
 pins.color,Cor,Color
-pins.saveChanges,Salvar Alterações,Save Changes
-pins.createPin,Criar Pin,Create Pin
+pins.saveChanges,Salvar alterações,Save changes
+pins.createPin,Criar pin,Create pin
 dice.clickToRemove,Clique para remover,Click to remove
-dice.title,Rolagem de Dados,Dice Roller
+dice.title,Rolagem de dados,Dice roller
 dice.total,Total,Total
-dice.emptyTable,Mesa Vazia,Empty Table
-dice.clearTable,Limpar Mesa,Clear Table
-dice.rolling,ROLANDO...,ROLLING...
-dice.roll,ROLAR,ROLL
+dice.emptyTable,Mesa vazia,Empty table
+dice.clearTable,Limpar mesa,Clear table
+dice.rolling,Rolando…,Rolling…
+dice.roll,Rolar,Roll
 soundboard.defaultPlaylist,Padrão,Default
 soundboard.generalPlaylist,Geral,General
-soundboard.musicTab,MÚSICA,MUSIC
-soundboard.sfxTab,EFEITOS (SFX),EFFECTS (SFX)
+soundboard.musicTab,Música,Music
+soundboard.sfxTab,Efeitos,Effects
 soundboard.selecting,Selecionando...,Selecting...
 soundboard.pause,Pausar,Pause
 soundboard.play,Tocar,Play
 soundboard.dropToAddSfx,Solte para adicionar SFX,Drop to add SFX
 soundboard.add,Adicionar,Add
-soundboard.sfxEmptyHint,Clique em Adicionar ou arraste arquivos de áudio para cá.,Click Add or drag audio files here.
+soundboard.sfxEmptyHint,Clique em adicionar ou arraste arquivos de áudio para cá.,Click add or drag audio files here.
 soundboard.name,Nome,Name
 soundboard.deleteSfxQuestion,Excluir SFX?,Delete SFX?
-soundboard.playing,TOCANDO...,PLAYING...
-soundboard.renameFolder,Renomear Pasta,Rename Folder
-soundboard.deleteFolder,Excluir Pasta,Delete Folder
-soundboard.deleteTrack,Excluir Faixa,Delete Track
-soundboard.soundtrack,Trilha Sonora,Soundtrack
-soundboard.searchTrack,Pesquisar faixa...,Search track...
+soundboard.playing,Tocando,Playing
+soundboard.renameFolder,Renomear pasta,Rename folder
+soundboard.deleteFolder,Excluir pasta,Delete folder
+soundboard.deleteTrack,Excluir faixa,Delete track
+soundboard.soundtrack,Trilha sonora,Soundtrack
+soundboard.searchTrack,Buscar faixa,Search tracks
 soundboard.noMusic,Nenhuma música adicionada.,No music added.
 soundboard.nothingFound,"Nada encontrado para ""{query}""","Nothing found for ""{query}"""
 soundboard.emptyFolder,Pasta vazia.,Empty folder.
-audioLibrary.musicTitle,Biblioteca Musical,Music Library
-audioLibrary.sfxTitle,Biblioteca SFX,SFX Library
-audioLibrary.musicSubtitle,FAIXAS DE ÁUDIO,AUDIO TRACKS
-audioLibrary.sfxSubtitle,EFEITOS SONOROS,SOUND EFFECTS
-audioLibrary.searchMusic,Buscar música...,Search music...
-audioLibrary.searchSfx,Buscar efeito...,Search effect...
-audioLibrary.uploadTitle,Fazer Upload,Upload
+audioLibrary.musicTitle,Biblioteca musical,Music library
+audioLibrary.sfxTitle,Biblioteca de efeitos,Effects library
+audioLibrary.musicSubtitle,Faixas de áudio,Audio tracks
+audioLibrary.sfxSubtitle,Efeitos sonoros,Sound effects
+audioLibrary.searchMusic,Buscar música,Search music
+audioLibrary.searchSfx,Buscar efeito,Search effects
+audioLibrary.uploadTitle,Fazer upload,Upload
 audioLibrary.upload,Upload,Upload
-audioLibrary.emptyList,Lista Vazia,Empty List
+audioLibrary.emptyList,Lista vazia,Empty list
 audioLibrary.noFiles,Nenhum arquivo encontrado.,No files found.
 audioLibrary.deleteFileQuestion,Excluir arquivo?,Delete file?
 audioLibrary.recentlyAdded,Recém adicionado,Recently added
 audioLibrary.deleteFile,Excluir arquivo,Delete file
 audioLibrary.selectedCount,{count} itens selecionados,{count} items selected
 audioLibrary.selectedCount_one,{count} item selecionado,{count} item selected
-audioLibrary.addToAdventure,Adicionar na Aventura,Add to Adventure
-audioLibrary.untitledAudio,Áudio Sem Nome,Untitled Audio
+audioLibrary.addToAdventure,Adicionar na aventura,Add to adventure
+audioLibrary.untitledAudio,Áudio sem nome,Untitled audio
 import.invalidFile,Arquivo inválido,Invalid file
 import.invalidGroupFile,Arquivo de grupo inválido,Invalid group file
 import.importedAudio,Importado {id},Imported {id}
-import.importedTrack,Faixa Importada,Imported Track
+import.importedTrack,Faixa importada,Imported track
 import.adventureError,Erro ao importar aventura: {message},Failed to import adventure: {message}
 import.groupError,Erro ao importar grupo.,Failed to import group.
-characters.newCharacter,Novo Personagem,New Character
+characters.newCharacter,Novo personagem,New character
 mainMenu.home,Início,Home
 mainMenu.backToStart,Voltar para a tela inicial,Back to start screen
 start.howToPlay,Como você quer jogar?,How do you want to play?
@@ -235,12 +235,12 @@ network.errors.roomClosed,O mestre encerrou a sala.,The game master closed the r
 network.errors.protocol,Sua versão do EcosVTT é diferente da do mestre. Atualizem para a mesma versão.,Your EcosVTT version differs from the game master's. Update to the same version.
 network.errors.connectionLost,A conexão com o mestre foi perdida.,The connection to the game master was lost.
 toolbar.lighting,Iluminação,Lighting
-lighting.on,Ativa,On
-lighting.off,Desligada,Off
+lighting.on,Iluminação ligada,Lighting on
+lighting.off,Iluminação desligada,Lighting off
 lighting.enableTitle,Ativar iluminação nesta cena,Enable lighting in this scene
 lighting.disableTitle,Desativar iluminação nesta cena (o mapa volta ao normal),Disable lighting in this scene (the map goes back to normal)
 lighting.offHint,Ative para escurecer a cena e usar luzes e paredes.,Turn on to darken the scene and use lights and walls.
-lighting.tools.select,Editar,Edit
+lighting.tools.select,Selecionar,Select
 lighting.tools.wall,Paredes,Walls
 lighting.tools.point,Luz pontual,Point light
 lighting.tools.spot,Holofote,Spotlight
@@ -252,7 +252,7 @@ lighting.presets.dusk,Crepúsculo,Dusk
 lighting.presets.night,Noite,Night
 lighting.presets.dark,Breu,Pitch dark
 lighting.stats,{lights} luzes · {walls} paredes,{lights} lights · {walls} walls
-lighting.previewAsPlayer,Ver como os jogadores veem,Preview as players see it
+lighting.previewAsPlayer,Ver como os jogadores (você vê a escuridão atenuada),Preview as players (you see dimmed darkness)
 lighting.pointLight,Luz pontual,Point light
 lighting.spotLight,Holofote,Spotlight
 lighting.point,Pontual,Point
@@ -274,7 +274,7 @@ lighting.softness,Suavidade,Softness
 lighting.angle,Abertura,Cone angle
 lighting.direction,Direção,Direction
 lighting.castShadows,Paredes bloqueiam a luz,Walls block the light
-lighting.hints.select,[Arraste] luzes e pontos para mover | [Puxe uma parede] para curvá-la | [Shift + arrastar] move a parede | [Ctrl+C / Ctrl+V] copia e cola | [Delete] exclui,[Drag] lights and points to move | [Pull a wall] to curve it | [Shift + drag] moves the wall | [Ctrl+C / Ctrl+V] copy and paste | [Delete] removes
+lighting.hints.select,[Arraste] luzes e pontos para mover | [Puxe uma parede] para curvá-la | [Shift + arrastar] move a parede inteira | [Clique num token] para dar luz a ele,[Drag] lights and points to move them | [Pull a wall] to curve it | [Shift + drag] moves the whole wall | [Click a token] to give it light
 lighting.hints.wall,[Clique] adiciona pontos | [Clique e arraste] faz uma parede curva | [Clique num ponto] para continuar dele | [Arraste um ponto] para movê-lo | [Puxe uma parede] para curvá-la | [Shift] trava 15° | [Esc] termina,[Click] adds points | [Click and drag] draws a curved wall | [Click a point] to continue from it | [Drag a point] to move it | [Pull a wall] to curve it | [Shift] snaps to 15° | [Esc] finishes
 lighting.hints.point,[Clique] no mapa para posicionar a luz | [Clique num token] para conectá-la ao token | [Esc] cancela,[Click] the map to place the light | [Click a token] to attach it to the token | [Esc] cancels
 lighting.hints.spot,[Clique] no mapa para posicionar o holofote | [Clique num token] para conectá-lo ao token | [Esc] cancela,[Click] the map to place the spotlight | [Click a token] to attach it to the token | [Esc] cancels
@@ -287,11 +287,11 @@ files.opening,Abrindo...,Opening...
 files.missingTitle,Arquivo da aventura não encontrado,Adventure file not found
 files.locate,Localizar arquivo,Locate file
 files.removeFromList,Remover da lista,Remove from list
-files.saveCopy,Salvar cópia como...,Save copy as...
+files.saveCopy,Salvar uma cópia,Save a copy
 files.showInFolder,Mostrar na pasta,Show in folder
 files.removeTitle,Remover aventura da lista?,Remove adventure from the list?
 files.removeMessage,O arquivo .ecosvtt continua no seu computador e pode ser aberto de novo quando quiser.,The .ecosvtt file stays on your computer and can be opened again anytime.
-files.alsoTrash,Também mover o arquivo para a Lixeira,Also move the file to the Recycle Bin
+files.alsoTrash,Também mover o arquivo para a lixeira,Also move the file to the recycle bin
 files.migrated,{count} aventuras foram convertidas em arquivos .ecosvtt na pasta {folder},{count} adventures were converted into .ecosvtt files in {folder}
 files.migrated_one,1 aventura foi convertida em arquivo .ecosvtt na pasta {folder},1 adventure was converted into an .ecosvtt file in {folder}
 files.errors.missing,O arquivo desta aventura não foi encontrado. Use Localizar arquivo para apontar o novo local.,This adventure's file was not found. Use Locate file to point to its new location.
@@ -310,8 +310,8 @@ start.eyebrow,Bem-vindo à mesa,Welcome to the table
 start.choose,Escolher,Choose
 start.shortcutHint,Atalho: tecla {key},Shortcut: key {key}
 start.tags.local,Offline,Offline
-start.tags.host,Online · Mestre,Online · GM
-start.tags.join,Online · Jogador,Online · Player
+start.tags.host,Online · mestre,Online · GM
+start.tags.join,Online · jogador,Online · player
 toolbar.modes.select,Selecionar,Select
 toolbar.modes.fog,Névoa,Fog
 toolbar.modes.draw,Desenho,Draw
@@ -359,4 +359,29 @@ lighting.token.editLight,Editar {light} do token,Edit the token {light}
 lighting.token.detach,Remover do token,Remove from token
 lighting.token.pointAttachedHint,Presa ao token: acompanha o token para onde ele for.,Attached to the token: it follows the token wherever it goes.
 lighting.token.spotAttachedHint,Presa ao token: gira com ele. Shift+Q / Shift+E apontam só a luz.,Attached to the token: it turns with it. Shift+Q / Shift+E aim just the light.
-lighting.hints.tokenSelected,Token selecionado | adicione ou edite as luzes dele na barra acima | [Delete] remove a luz selecionada,Token selected | add or edit its lights in the bar above | [Delete] removes the selected light
+lighting.hints.tokenSelected,Token selecionado | adicione ou edite as luzes dele na barra acima | [Shift+Q / Shift+E] aponta o holofote,Token selected | add or edit its lights in the bar above | [Shift+Q / Shift+E] aims the spotlight
+soundboard.itemCount,{count} itens,{count} items
+soundboard.itemCount_one,{count} item,{count} item
+lighting.tools.selectHint,"Selecionar e mover luzes, paredes e tokens","Select and move lights, walls and tokens"
+lighting.tools.wallHint,Desenhar paredes (também move pontos e curva paredes),Draw walls (also moves points and curves walls)
+lighting.ambientShort,Ambiente,Ambient
+lighting.lightTitle,Luz,Light
+lighting.previewOn,Vendo como os jogadores,Previewing as players
+lighting.hints.empty,Comece pelas [Paredes] para bloquear a luz | depois use [+ Luz] para posicionar luzes,Start with [Walls] to block light | then use [+ Light] to place lights
+lighting.hints.lightSelected,Luz selecionada | [Arraste] para mover | [Alças] mudam alcance e direção | [Ctrl+D] duplica | [Delete] exclui,Light selected | [Drag] to move | [Handles] change range and direction | [Ctrl+D] duplicates | [Delete] removes
+toolbar.hints.fog,[Arraste] para cobrir uma área | [Clique] numa névoa para selecioná-la | [Delete] remove a névoa selecionada,[Drag] to cover an area | [Click] a fog area to select it | [Delete] removes the selected fog
+toolbar.hints.draw,[Arraste] para desenhar sobre o mapa | troque para a [Borracha] para apagar,[Drag] to draw on the map | switch to the [Eraser] to erase
+toolbar.hints.drawNeedsBackground,Adicione uma [imagem de fundo] para poder desenhar,Add a [background image] to draw
+board.emptyScene,Cena vazia. Adicione uma imagem de fundo ou arraste tokens da biblioteca para o mapa.,Empty scene. Add a background image or drag tokens from the library onto the map.
+help.groups.general,Geral,General
+help.switchMode,Trocar de modo,Switch mode
+help.keys.drag,Arrastar,Drag
+help.keys.click,Clique,Click
+help.fogCreate,Cobrir uma área com névoa,Cover an area with fog
+help.fogSelect,Selecionar uma névoa,Select a fog area
+help.drawStroke,Desenhar ou apagar,Draw or erase
+help.lightTools,Selecionar / paredes,Select / walls
+help.lightAdd,Adicionar luz pontual / holofote,Add point light / spotlight
+help.wallSnap,Travar ângulos de 15° na parede,Snap walls to 15°
+help.wallSplit,Dividir parede,Split wall
+help.wallFinish,Terminar a parede,Finish the wall

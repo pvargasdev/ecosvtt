@@ -85,7 +85,7 @@ const EditAdventureModal = ({ adventure, onClose, onSave, onAlert }) => {
     };
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in duration-200" onClick={e => e.stopPropagation()}>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200" onClick={e => e.stopPropagation()}>
             <div className="bg-surface border border-white/10 rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col md:flex-row relative" onClick={e => e.stopPropagation()}>
 
                 <div className="w-full md:w-72 bg-black/40 border-b md:border-b-0 md:border-r border-white/5 p-6 flex flex-col items-center justify-center">
@@ -97,7 +97,7 @@ const EditAdventureModal = ({ adventure, onClose, onSave, onAlert }) => {
                         className={`
                             relative w-full aspect-[3/4] rounded-xl border-2 transition cursor-pointer overflow-hidden flex flex-col items-center justify-center group
                             ${isDragOver 
-                                ? 'border-neon-green bg-neon-green/10' 
+                                ? 'border-white/30 bg-white/10' 
                                 : 'border-white/10 hover:border-white/30 hover:bg-white/5'
                             }
                         `}
@@ -127,7 +127,7 @@ const EditAdventureModal = ({ adventure, onClose, onSave, onAlert }) => {
 
                         {loadingImage && (
                             <div className="absolute inset-0 bg-black/80 flex items-center justify-center z-30">
-                                <Loader2 size={32} className="animate-spin text-neon-green" />
+                                <Loader2 size={32} className="animate-spin text-text-secondary" />
                             </div>
                         )}
                     </div>
@@ -141,7 +141,7 @@ const EditAdventureModal = ({ adventure, onClose, onSave, onAlert }) => {
 
                         <div className="space-y-6">
                             <div className="space-y-2">
-                                <label className="text-[11px] font-medium text-neon-green">{t('editAdventure.nameLabel')}</label>
+                                <label className="text-xs text-text-secondary">{t('editAdventure.nameLabel')}</label>
                                 <input 
                                     type="text"
                                     autoFocus
@@ -160,7 +160,7 @@ const EditAdventureModal = ({ adventure, onClose, onSave, onAlert }) => {
                         </button>
                         <button 
                             onClick={handleSave} 
-                            className="flex-1 px-6 py-3 rounded text-black font-medium transition shadow-lg hover:shadow-xl flex items-center justify-center gap-2 text-xs hover:bg-white active:scale-95 bg-neon-green"
+                            className="flex-1 px-6 py-3 rounded-lg bg-white text-black font-medium transition-colors flex items-center justify-center gap-2 text-xs hover:bg-white/90 active:scale-[0.98]"
                         >
                             <Save size={14} /> {t('common.save')}
                         </button>

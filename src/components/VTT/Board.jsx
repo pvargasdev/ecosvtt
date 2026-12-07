@@ -17,6 +17,7 @@ import LightingLayer from '../Lighting/LightingLayer';
 import LightingEditor from '../Lighting/LightingEditor';
 import LightPropertiesPanel from '../Lighting/LightPropertiesPanel';
 import LightingHints from '../Lighting/LightingHints';
+import HintBar from '../ui/HintBar';
 import WallPanel from '../Lighting/WallPanel';
 import DoorControls from '../Lighting/DoorControls';
 import { getLighting, collectTokenLights, createTokenLight, DEFAULT_TOKEN_LIGHT_DIRECTION } from '../../lighting/model';
@@ -550,6 +551,21 @@ const Board = ({ showUI }) => {
             }
         }
 
+        // No modo de iluminação, Shift+Q/E também aponta o holofote do token selecionado ali.
+        if (activeTool === 'lighting' && e.shiftKey && (lowerKey === 'q' || lowerKey === 'e') && activeScene
+            && (lightSelection?.kind === 'token' || lightSelection?.kind === 'tokenLight')) {
+            const token = activeScene.tokens.find(tk => tk.id === lightSelection.id);
+            if (token?.lights?.spot) {
+                e.preventDefault();
+                const now = performance.now();
+                if (e.repeat && now - lastRotationStepRef.current < ROTATION_REPEAT_INTERVAL) return;
+                lastRotationStepRef.current = now;
+                const dir = lowerKey === 'q' ? -1 : 1;
+                updateTokenInstance(activeScene.id, token.id, { lightDirection: stepAngle(token.lightDirection ?? DEFAULT_TOKEN_LIGHT_DIRECTION, dir, TOKEN_LIGHT_ROTATION_STEP) });
+                return;
+            }
+        }
+
         if (activeTool === 'lighting' && lightingEditorRef.current?.keyDown(e)) { e.preventDefault(); return; }
         
         if (e.code === 'Space' && !e.repeat) setIsSpacePressed(true);
@@ -688,7 +704,7 @@ const Board = ({ showUI }) => {
     
     window.addEventListener('keydown', handleKeyDown); window.addEventListener('keyup', handleKeyUp);
     return () => { window.removeEventListener('keydown', handleKeyDown); window.removeEventListener('keyup', handleKeyUp); };
-  }, [activeTool, isPlayer, selectedIds, selectedFogIds, selectedPinIds, activeScene, deleteMultipleTokenInstances, deleteMultipleFogAreas, deleteMultiplePins, setActiveTool, addTokenInstance, updateTokenInstance, hasMapSize, mapSize.w, mapSize.h, effectiveMapScale, getMinScale]);
+  }, [lightSelection, activeTool, isPlayer, selectedIds, selectedFogIds, selectedPinIds, activeScene, deleteMultipleTokenInstances, deleteMultipleFogAreas, deleteMultiplePins, setActiveTool, addTokenInstance, updateTokenInstance, hasMapSize, mapSize.w, mapSize.h, effectiveMapScale, getMinScale]);
 
   const animateCamera = useCallback(() => {
       const target = targetViewRef.current;
@@ -1154,7 +1170,11 @@ const Board = ({ showUI }) => {
   const commitLighting = (updater) => { if (displayScene) updateSceneLighting(displayScene.id, updater); };
   const lightingMapRect = (() => {
       const natural = hasMapSize ? { w: mapSize.w, h: mapSize.h } : displayScene?.mapNaturalSize;
-      return natural ? { x: 0, y: 0, w: natural.w * effectiveMapScale, h: natural.h * effectiveMapScale } : null;
+      // Sem mapa, a escuridão cobre toda a área navegável; senão as bordas do retângulo
+      // de luz apareciam como faixas nítidas no meio da tela.
+      return natural
+          ? { x: 0, y: 0, w: natural.w * effectiveMapScale, h: natural.h * effectiveMapScale }
+          : { x: -PAN_LIMIT, y: -PAN_LIMIT, w: PAN_LIMIT * 2, h: PAN_LIMIT * 2 };
   })();
 
   const expectedMapId = displayScene?.mapImageId || (displayScene?.mapImage ? 'legacy' : null);
@@ -1200,7 +1220,7 @@ const Board = ({ showUI }) => {
     >
         <AudioController /> 
 
-        {isGMWindow && <div className="absolute top-4 left-4 z-50 bg-neon-green/20 border border-neon-green px-3 py-1 rounded text-neon-green font-medium text-sm pointer-events-none select-none ">{t('board.gmView')}</div>}
+        {isGMWindow && <div className="absolute top-4 left-4 z-50 flex h-8 items-center gap-2 rounded-lg border border-glass-border bg-surface/95 px-3 text-[13px] text-text-secondary pointer-events-none select-none"><span className="h-1.5 w-1.5 rounded-full bg-accent" />{t('board.gmView')}</div>}
 
         <div className="absolute top-0 left-0 w-full h-full origin-top-left" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}>
             
@@ -1385,7 +1405,25 @@ const Board = ({ showUI }) => {
                     onPopoverOpen: () => setLightSelection(null)
                 } : null}
             />}
-            {isLightingMode && sceneLighting.enabled && <LightingHints tool={lightTool} selection={lightSelection} visible={showUI} />}
+            {isLightingMode && sceneLighting.enabled && (
+                <LightingHints
+                    tool={lightTool}
+                    selection={lightSelection}
+                    visible={showUI}
+                    isEmpty={!sceneLighting.lights.length && !sceneLighting.walls.segments.length && !tokenLights.length}
+                    panelOpen={['light', 'tokenLight', 'segment', 'vertex'].includes(lightSelection?.kind)}
+                />
+            )}
+            {activeTool === 'fogOfWar' && !isPlayer && <HintBar text={t('toolbar.hints.fog')} visible={showUI} />}
+            {(activeTool === 'brush' || activeTool === 'eraser') && !isPlayer && (
+                <HintBar text={hasMapSize ? t('toolbar.hints.draw') : t('toolbar.hints.drawNeedsBackground')} visible={showUI} />
+            )}
+            {activeTool === 'select' && !isPlayer && showUI && displayScene && !mapParams.url && !displayScene.tokens.length
+                && !(displayScene.fogOfWar || []).length && !sceneLighting.lights.length && !sceneLighting.walls.segments.length && (
+                <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                    <p className="max-w-sm text-center text-sm leading-relaxed text-text-muted">{t('board.emptyScene')}</p>
+                </div>
+            )}
             {isLightingMode && showUI && (lightSelection?.kind === 'segment' || lightSelection?.kind === 'vertex') && (
                 <WallPanel
                     lighting={sceneLighting}

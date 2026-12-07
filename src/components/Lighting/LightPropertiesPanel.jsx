@@ -20,7 +20,7 @@ const LightPropertiesPanel = ({ light, onChange, onRemove, onDuplicate, onClose,
             onMouseDown={e => e.stopPropagation()}
             onWheel={e => e.stopPropagation()}
         >
-            <WindowHeader icon={isSpot ? Flashlight : Sun} title={isSpot ? t('lighting.spotLight') : t('lighting.pointLight')} onClose={onClose} closeLabel={t('common.close')}>
+            <WindowHeader icon={isSpot ? Flashlight : Sun} title={attached ? (isSpot ? t('lighting.spotLight') : t('lighting.pointLight')) : t('lighting.lightTitle')} onClose={onClose} closeLabel={t('common.close')}>
                 <IconButton icon={Power} label={light.enabled ? t('lighting.turnOff') : t('lighting.turnOn')} active={light.enabled} onClick={() => onChange({ enabled: !light.enabled })} />
                 {onDuplicate && <IconButton icon={Copy} label={t('common.duplicate')} onClick={onDuplicate} />}
                 <IconButton icon={Trash2} label={attached ? t('lighting.token.detach') : t('common.delete')} onClick={onRemove} danger />

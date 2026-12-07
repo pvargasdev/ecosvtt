@@ -101,7 +101,7 @@ const Pin = ({ data, viewScale, onMouseDown, onDoubleClick, isGM, isSelected, is
                             e.stopPropagation();
                         }}
                     >
-                        <div className="bg-black/90 border border-glass-border p-3 rounded-lg shadow-2xl text-left">
+                        <div className="bg-raised border border-glass-border p-3 rounded-lg shadow-2xl text-left">
                             <h4 className=" font-medium text-white text-sm border-b border-white/10 pb-1 mb-1">{data.title}</h4>
                             {data.description && (
                                 <p className="text-xs text-text-muted mb-2 leading-relaxed">{data.description}</p>
@@ -110,7 +110,7 @@ const Pin = ({ data, viewScale, onMouseDown, onDoubleClick, isGM, isSelected, is
                             {data.linkedSceneId && (
                                 <button 
                                     onClick={handleLinkClick}
-                                    className="w-full py-1.5 bg-neon-blue/20 border border-neon-blue text-neon-blue text-xs font-medium rounded hover:bg-neon-blue hover:text-black transition flex items-center justify-center gap-1 mt-1"
+                                    className="w-full py-1.5 bg-white/10 text-text-main text-xs font-medium rounded-md hover:bg-white/15 transition-colors"
                                 >
                                     <Icons.ArrowRightCircle size={12} /> {t('pins.goToScene')}
                                 </button>

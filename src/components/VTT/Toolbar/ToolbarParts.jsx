@@ -27,6 +27,7 @@ export const TipButton = ({ tip, shortcut, tipAlign, className, style, children,
         <button
             {...props}
             {...handlers}
+            onMouseUp={e => e.currentTarget.blur()}
             className={`relative outline-none focus-visible:ring-1 focus-visible:ring-white/40 ${className || ''}`}
             style={style}
         >

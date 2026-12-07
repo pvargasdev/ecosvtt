@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect, useCallback, memo } from 'react';
 import { WindowHeader, IconButton } from '../ui/controls';
 import { WINDOW_CLASS, WINDOW_TOP } from '../ui/styles';
 import { useGame } from '../../context/GameContext';
-import { Settings, Image as ImageIcon, Box, ArrowLeft, Map, Plus, Trash2, X, ChevronDown, LogOut, Edit2, RotateCcw, Check, Search, Square, MousePointer, AlertTriangle, Folder, FolderPlus, CornerLeftUp, Copy, HelpCircle, Import, Speaker, Dices, MapPin, MapPinOff, File as FileIcon, PenTool, Eraser, Lightbulb, MousePointer2, CloudFog, Pencil, } from 'lucide-react';
+import { Music, Settings, Image as ImageIcon, Users, ArrowLeft, Map, Plus, Trash2, X, ChevronDown, LogOut, Edit2, RotateCcw, Check, Search, Square, MousePointer, AlertTriangle, Folder, FolderPlus, CornerLeftUp, Copy, HelpCircle, Import, Speaker, Dices, MapPin, MapPinOff, File as FileIcon, PenTool, Eraser, Lightbulb, MousePointer2, CloudFog, Pencil, } from 'lucide-react';
 import { imageDB } from '../../context/db';
 import SoundboardWindow from '../Soundboard/SoundboardWindow';
 import HostControls from '../Network/HostControls';
@@ -446,7 +446,7 @@ const AssetDock = ({ isOpen, onClose }) => {
 
     return (
         <WindowWrapper containerRef={libraryRef} className={`absolute ${WINDOW_TOP} right-4 w-80 flex flex-col max-h-[60vh] z-40 ${WINDOW_CLASS}`}>
-            <WindowHeader icon={Box} title={t('library.title')} onClose={onClose} closeLabel={t('common.close')}>
+            <WindowHeader icon={Users} title={t('library.title')} onClose={onClose} closeLabel={t('common.close')}>
                 <IconButton icon={FolderPlus} label={t('common.createFolder')} onClick={() => addFolder(t('common.folder'), currentFolderId)} />
             </WindowHeader>
 
@@ -881,16 +881,20 @@ const HelpWindow = ({ isOpen, onClose }) => {
     const t = useTranslation();
     if (!isOpen) return null;
 
+    // Atalhos agrupados por modo: { group } abre uma seção.
     const shortcuts = [
+        { group: t('help.groups.general') },
+        { key: "1 / 2 / 3 / 4", desc: t('help.switchMode') },
         { key: t('help.keys.dragEmpty'), desc: t('help.panView') },
         { key: t('help.keys.middleClickSpace'), desc: t('help.panView') },
         { key: t('help.keys.scroll'), desc: t('help.zoom') },
         { key: t('help.keys.touchpadTwoFingers'), desc: t('help.panView') },
         { key: t('help.keys.touchpadPinch'), desc: t('help.zoom') },
         { key: "↑ / ↓", desc: t('help.keyboardZoom') },
+        { key: "G", desc: t('help.fitView') },
         { key: "F11", desc: t('help.fullscreen') },
         { key: "Tab", desc: t('help.hideUi') },
-        { key: "G", desc: t('help.fitView') },
+        { group: t('toolbar.modes.select') },
         { key: t('help.keys.doubleClick'), desc: t('help.pin') },
         { key: t('help.keys.ctrlClick'), desc: t('help.multiSelect') },
         { key: "Ctrl + C / V / D", desc: t('help.copyPaste') },
@@ -898,19 +902,32 @@ const HelpWindow = ({ isOpen, onClose }) => {
         { key: "Q / E", desc: t('help.rotate') },
         { key: "Shift + Q / E", desc: t('help.rotateTokenLight') },
         { key: "+ / -", desc: t('help.resize') },
-        { key: "Backspace", desc: t('help.deleteSelection') },
+        { key: "Delete", desc: t('help.deleteSelection') },
+        { group: t('toolbar.modes.fog') },
+        { key: t('help.keys.drag'), desc: t('help.fogCreate') },
+        { key: t('help.keys.click'), desc: t('help.fogSelect') },
+        { group: t('toolbar.modes.draw') },
+        { key: t('help.keys.drag'), desc: t('help.drawStroke') },
+        { group: t('toolbar.modes.lighting') },
+        { key: "V / W", desc: t('help.lightTools') },
+        { key: "L / H", desc: t('help.lightAdd') },
+        { key: "Shift", desc: t('help.wallSnap') },
+        { key: t('help.keys.doubleClick'), desc: t('help.wallSplit') },
+        { key: "Enter / Esc", desc: t('help.wallFinish') },
     ];
 
     return (
         <WindowWrapper containerRef={helpRef} className={`absolute ${WINDOW_TOP} right-4 w-80 max-h-[70vh] flex flex-col z-50 ${WINDOW_CLASS}`}>
             <WindowHeader icon={HelpCircle} title={t('help.title')} onClose={onClose} closeLabel={t('common.close')} />
             <div className="p-4 space-y-2 overflow-y-auto scrollbar-thin">
-                {shortcuts.map((item, i) => (
-                    <div key={i} className="flex items-center justify-between gap-4 border-b border-white/5 pb-2 last:border-0 last:pb-0">
+                {shortcuts.map((item, i) => (item.group ? (
+                    <div key={i} className="pt-3 text-xs font-medium text-text-main first:pt-0">{item.group}</div>
+                ) : (
+                    <div key={i} className="flex items-center justify-between gap-4 border-b border-white/5 pb-2">
                         <span className="text-xs text-text-secondary">{item.desc}</span>
                         <kbd className="shrink-0 rounded border border-white/15 bg-white/5 px-1.5 py-0.5 font-mono text-[11px] text-text-main">{item.key}</kbd>
                     </div>
-                ))}
+                )))}
             </div>
         </WindowWrapper>
     );
@@ -979,6 +996,20 @@ export const VTTLayout = ({ zoomValue, onZoomChange, activeTool, setActiveTool, 
       closeAllMenus();
   };
   const hasContextBar = currentMode === 'draw' || isLightingMode;
+
+  // Teclas 1–4 trocam de modo (fora de campos de texto e sem modificadores).
+  useEffect(() => {
+      const modes = { '1': 'select', '2': 'fog', '3': 'draw', '4': 'lighting' };
+      const onKey = (e) => {
+          const el = document.activeElement;
+          if (e.ctrlKey || e.metaKey || e.altKey || !modes[e.key]) return;
+          if (el && (el.isContentEditable || el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && el.type !== 'range' && el.type !== 'checkbox'))) return;
+          e.preventDefault();
+          selectMode(modes[e.key]);
+      };
+      window.addEventListener('keydown', onKey);
+      return () => window.removeEventListener('keydown', onKey);
+  });
 
   useEffect(() => {
       if (isDrawingMode || isLightingMode) {
@@ -1074,12 +1105,13 @@ export const VTTLayout = ({ zoomValue, onZoomChange, activeTool, setActiveTool, 
 
                 <SegmentedControl
                     value={currentMode}
+                    showAllLabels
                     onChange={selectMode}
                     items={[
-                        { id: 'select', icon: MousePointer2, label: t('toolbar.modes.select'), accent: MODE_ACCENTS.select },
-                        { id: 'fog', icon: CloudFog, label: t('toolbar.modes.fog'), accent: MODE_ACCENTS.fog },
-                        { id: 'draw', icon: Pencil, label: t('toolbar.modes.draw'), accent: MODE_ACCENTS.draw },
-                        { id: 'lighting', icon: Lightbulb, label: t('toolbar.modes.lighting'), accent: MODE_ACCENTS.lighting }
+                        { id: 'select', icon: MousePointer2, label: t('toolbar.modes.select'), shortcut: '1', hint: t('toolbar.modes.select'), accent: MODE_ACCENTS.select },
+                        { id: 'fog', icon: CloudFog, label: t('toolbar.modes.fog'), shortcut: '2', hint: t('toolbar.modes.fog'), accent: MODE_ACCENTS.fog },
+                        { id: 'draw', icon: Pencil, label: t('toolbar.modes.draw'), shortcut: '3', hint: t('toolbar.modes.draw'), accent: MODE_ACCENTS.draw },
+                        { id: 'lighting', icon: Lightbulb, label: t('toolbar.modes.lighting'), shortcut: '4', hint: t('toolbar.modes.lighting'), accent: MODE_ACCENTS.lighting }
                     ]}
                 />
 
@@ -1096,14 +1128,15 @@ export const VTTLayout = ({ zoomValue, onZoomChange, activeTool, setActiveTool, 
                 <ToolbarDivider />
 
                 <ToolbarButton icon={ImageIcon} label={t('toolbar.background')} active={uiState.mapConfigOpen} onClick={(e) => toggle('mapConfigOpen', e)} />
-                <ToolbarButton icon={Box} label={t('toolbar.library')} active={uiState.libraryOpen} onClick={(e) => toggle('libraryOpen', e)} />
-                <ToolbarButton icon={Speaker} label={t('toolbar.soundboard')} active={uiState.soundboardOpen} onClick={(e) => toggle('soundboardOpen', e)} />
+                <ToolbarButton icon={Users} label={t('toolbar.library')} active={uiState.libraryOpen} onClick={(e) => toggle('libraryOpen', e)} />
+                <ToolbarButton icon={Music} label={t('toolbar.soundboard')} active={uiState.soundboardOpen} onClick={(e) => toggle('soundboardOpen', e)} />
                 <ToolbarButton icon={Dices} label={t('toolbar.dice')} active={uiState.diceOpen} onClick={(e) => toggle('diceOpen', e)} />
 
                 <ToolbarDivider />
 
-                <ToolbarButton icon={arePinsVisible ? MapPin : MapPinOff} label={arePinsVisible ? t('toolbar.hidePins') : t('toolbar.showPins')} onClick={() => { backToSelect(); toggleAdventurePinVisibility(seesAsGM); }} />
+                <ToolbarButton icon={arePinsVisible ? MapPin : MapPinOff} active={arePinsVisible} label={arePinsVisible ? t('toolbar.hidePins') : t('toolbar.showPins')} onClick={() => { backToSelect(); toggleAdventurePinVisibility(seesAsGM); }} />
                 <ToolbarButton icon={HelpCircle} label={t('toolbar.help')} active={uiState.helpOpen} onClick={(e) => toggle('helpOpen', e)} tooltipAlign="right" />
+                <ToolbarDivider />
                 <ToolbarButton icon={LogOut} label={t('toolbar.leave')} danger tooltipAlign="right" onClick={(e) => { e.stopPropagation(); backToSelect(); closeAllMenus(); setConfirmModal({ open: true, message: t('toolbar.leaveAdventureQuestion'), onConfirm: () => setActiveAdventureId(null) }); }} />
               </div>
 

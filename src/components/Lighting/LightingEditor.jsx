@@ -16,7 +16,8 @@ const HANDLE_DIST = 46;
 
 const WALL_COLOR = '#22d3ee';
 const DOOR_COLOR = '#f59e0b';
-const SELECT_COLOR = '#facc15';
+// Seleção em branco: o amarelo já é a cor do modo de iluminação.
+const SELECT_COLOR = '#ffffff';
 
 const clampT = (t) => Math.min(0.85, Math.max(0.15, t));
 

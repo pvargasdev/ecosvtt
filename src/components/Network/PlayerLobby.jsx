@@ -13,8 +13,8 @@ const PlayerLobby = () => {
     const isError = status === 'closed' || status === 'error';
     const isConnecting = status === 'connecting';
 
-    let Icon = Hourglass, title = t('lobby.waitingTitle'), subtitle = t('lobby.waitingSubtitle'), color = 'text-neon-green';
-    if (isConnecting) { Icon = Loader2; title = t('lobby.connectingTitle'); subtitle = t('lobby.connectingSubtitle', { code: roomCode }); color = 'text-neon-blue'; }
+    let Icon = Hourglass, title = t('lobby.waitingTitle'), subtitle = t('lobby.waitingSubtitle'), color = 'text-text-secondary';
+    if (isConnecting) { Icon = Loader2; title = t('lobby.connectingTitle'); subtitle = t('lobby.connectingSubtitle', { code: roomCode }); color = 'text-text-secondary'; }
     if (status === 'reconnecting') { Icon = Loader2; title = t('lobby.reconnectingTitle'); subtitle = t('lobby.reconnectingSubtitle'); color = 'text-yellow-400'; }
     if (isError) { Icon = WifiOff; title = t('lobby.errorTitle'); subtitle = t(`network.errors.${error || 'connectionLost'}`); color = 'text-red-400'; }
 

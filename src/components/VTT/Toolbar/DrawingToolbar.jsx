@@ -44,7 +44,7 @@ const DrawingToolbar = ({ activeTool, setActiveTool, brushColor, setBrushColor, 
                     onTouchEnd={() => setIsResizingBrush(false)}
                     className="w-36"
                 />
-                <span className="w-8 text-right font-mono text-xs tabular-nums text-text-main">{brushSize}</span>
+                <span className="w-12 text-right font-mono text-xs tabular-nums text-text-main">{brushSize} px</span>
             </div>
         </div>
     );

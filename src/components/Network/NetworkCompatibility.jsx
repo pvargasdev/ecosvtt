@@ -4,7 +4,7 @@ import { useTranslation } from '../../i18n';
 import { useNetworkCheck } from '../../network/networkCheck';
 
 const STYLES = {
-    ok: { Icon: ShieldCheck, color: 'text-neon-green', box: 'border-neon-green/20 bg-neon-green/5' },
+    ok: { Icon: ShieldCheck, color: 'text-accent', box: 'border-glass-border bg-white/[0.03]' },
     symmetric: { Icon: ShieldAlert, color: 'text-yellow-400', box: 'border-yellow-400/30 bg-yellow-400/5' },
     blocked: { Icon: ShieldX, color: 'text-red-400', box: 'border-red-500/30 bg-red-500/5' }
 };

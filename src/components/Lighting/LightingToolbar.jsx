@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Move, Spline, Flashlight, Sun, Eye, EyeOff, Contrast, Plus, X, Check, CircleUserRound } from 'lucide-react';
+import { MousePointer2, BrickWall, Flashlight, Sun, Eye, Contrast, Plus, X, Check, CircleUserRound } from 'lucide-react';
 import { SegmentedControl, Switch, ToolbarButton, ToolbarDivider, TipButton } from '../VTT/Toolbar/ToolbarParts';
 import { useTranslation } from '../../i18n';
 import { AMBIENT_PRESETS } from '../../lighting/model';
@@ -201,9 +201,10 @@ const LightingToolbar = ({
                     <SegmentedControl
                         value={placingType ? null : tool}
                         onChange={setTool}
+                        showAllLabels
                         items={[
-                            { id: 'select', icon: Move, label: t('lighting.tools.select'), shortcut: 'V', accent: LIGHT_ACCENT },
-                            { id: 'wall', icon: Spline, label: t('lighting.tools.wall'), shortcut: 'W', accent: LIGHT_ACCENT }
+                            { id: 'select', icon: MousePointer2, label: t('lighting.tools.select'), hint: t('lighting.tools.selectHint'), shortcut: 'V', accent: LIGHT_ACCENT },
+                            { id: 'wall', icon: BrickWall, label: t('lighting.tools.wall'), hint: t('lighting.tools.wallHint'), shortcut: 'W', accent: LIGHT_ACCENT }
                         ]}
                     />
 
@@ -247,14 +248,15 @@ const LightingToolbar = ({
                             className={`flex h-8 items-center gap-2 rounded-lg px-2 transition-colors ${popover?.kind === 'ambient' ? 'bg-white/10 text-text-main' : 'text-text-secondary hover:bg-white/5 hover:text-text-main'}`}
                         >
                             <Contrast size={16} />
-                            <span className="font-mono text-xs tabular-nums">{Math.round(lighting.ambientLevel * 100)}%</span>
+                            <span className="text-[13px]">{t('lighting.ambientShort')}</span>
+                            <span className="font-mono text-xs tabular-nums text-text-main">{Math.round(lighting.ambientLevel * 100)}%</span>
                             <span className="h-3 w-3 rounded-full border border-white/30" style={{ background: lighting.ambientColor }} />
                         </TipButton>
                     </div>
 
                     <ToolbarButton
-                        icon={previewAsPlayer ? Eye : EyeOff}
-                        label={t('lighting.previewAsPlayer')}
+                        icon={Eye}
+                        label={previewAsPlayer ? t('lighting.previewOn') : t('lighting.previewAsPlayer')}
                         active={previewAsPlayer}
                         onClick={() => setPreviewAsPlayer(p => !p)}
                         tooltipAlign="right"

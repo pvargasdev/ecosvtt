@@ -43,12 +43,12 @@ const PlayerHUD = ({ visible }) => {
     return (
         <div
             data-ecos-ui="true"
-            className={`absolute bottom-4 left-4 z-50 flex items-center gap-1 bg-black/80 border border-glass-border rounded-lg shadow-lg backdrop-blur-sm p-1.5 pointer-events-auto transition duration-300 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10 pointer-events-none'}`}
+            className={`absolute bottom-4 left-4 z-50 flex items-center gap-1 bg-surface/95 border border-glass-border rounded-xl shadow-lg backdrop-blur-sm p-1 pointer-events-auto transition duration-300 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10 pointer-events-none'}`}
             onMouseDown={e => e.stopPropagation()}
             onDoubleClick={e => e.stopPropagation()}
         >
             <div className="flex items-center gap-2 px-2" title={isReconnecting ? t('lobby.reconnectingTitle') : t('hud.connected')}>
-                <span className={`w-2 h-2 rounded-full ${isReconnecting ? 'bg-yellow-400 animate-pulse' : 'bg-neon-green'}`} />
+                <span className={`w-2 h-2 rounded-full ${isReconnecting ? 'bg-yellow-400 animate-pulse' : 'bg-accent'}`} />
                 <div className="flex flex-col leading-none">
                     <span className="text-[11px] font-mono font-medium text-white ">{roomCode}</span>
                     <span className="text-[11px] text-text-muted mt-0.5 max-w-[120px] truncate">
@@ -60,7 +60,7 @@ const PlayerHUD = ({ visible }) => {
             {downloading && (
                 <>
                     <div className="w-px h-6 bg-glass-border mx-1" />
-                    <div className="flex items-center gap-2 px-2 text-neon-blue" title={t('hud.downloadingTitle')}>
+                    <div className="flex items-center gap-2 px-2 text-text-secondary" title={t('hud.downloadingTitle')}>
                         <Download size={14} className="animate-pulse" />
                         <div className="flex flex-col leading-none">
                             <span className="text-[11px] font-medium">{percent}%</span>
