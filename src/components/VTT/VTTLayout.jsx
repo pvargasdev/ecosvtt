@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback, memo } from 'react';
 import { WindowHeader, IconButton } from '../ui/controls';
 import { WINDOW_CLASS, WINDOW_TOP } from '../ui/styles';
-import { useWindowDrag, WindowDragContext } from '../ui/windowDrag';
 import { useGame } from '../../context/GameContext';
 import { Music, Settings, Image as ImageIcon, Users, ArrowLeft, Map, Plus, Trash2, X, ChevronDown, LogOut, Edit2, RotateCcw, Check, Search, Square, MousePointer, AlertTriangle, Folder, FolderPlus, CornerLeftUp, Copy, HelpCircle, Import, Speaker, Dices, MapPin, MapPinOff, File as FileIcon, PenTool, Eraser, Lightbulb, MousePointer2, CloudFog, Pencil, } from 'lucide-react';
 import { imageDB } from '../../context/db';
@@ -19,14 +18,12 @@ import { useTranslation } from '../../i18n';
 
 let currentDraggingId = null;
 
-const WindowWrapper = ({ children, className, containerRef, dragId }) => {
-    const drag = useWindowDrag(dragId || 'window');
-    return (
+// Janelas da barra superior: posição fixa (abaixo da barra, à direita).
+const WindowWrapper = ({ children, className, containerRef }) => (
     <div
         ref={containerRef}
         data-ecos-window="true"
         data-ecos-ui="true"
-        style={drag.style}
         className={`pointer-events-auto cursor-default ${className}`}
         onMouseDown={e => e.stopPropagation()} 
         onClick={e => e.stopPropagation()} 
@@ -34,10 +31,9 @@ const WindowWrapper = ({ children, className, containerRef, dragId }) => {
         onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); }}
         onDrop={(e) => { e.preventDefault(); e.stopPropagation(); }}
     >
-        <WindowDragContext.Provider value={drag.handle}>{children}</WindowDragContext.Provider>
+        {children}
     </div>
-    );
-};
+);
 
 const SceneThumbnail = memo(({ imageId, thumbnailId }) => {
     const [src, setSrc] = useState(null);
@@ -451,7 +447,7 @@ const AssetDock = ({ isOpen, onClose }) => {
     const showBreadcrumb = currentFolderId !== null;
 
     return (
-        <WindowWrapper containerRef={libraryRef} dragId="library" className={`absolute ${WINDOW_TOP} right-4 w-80 flex flex-col max-h-[60vh] z-40 ${WINDOW_CLASS}`}>
+        <WindowWrapper containerRef={libraryRef} className={`absolute ${WINDOW_TOP} right-4 w-80 flex flex-col max-h-[60vh] z-40 ${WINDOW_CLASS}`}>
             <WindowHeader icon={Users} title={t('library.title')} onClose={onClose} closeLabel={t('common.close')}>
                 <IconButton icon={FolderPlus} label={t('common.createFolder')} onClick={() => addFolder(t('common.folder'), currentFolderId)} />
             </WindowHeader>
@@ -734,7 +730,7 @@ const SceneSelector = ({ isOpen, onClose, currentFolderId, setCurrentFolderId })
         : t('scenes.root');
 
     return (
-        <WindowWrapper containerRef={sceneRef} dragId="scenes" className={`absolute ${WINDOW_TOP} right-4 w-80 z-50 overflow-hidden flex flex-col max-h-[60vh] ${WINDOW_CLASS}`}>
+        <WindowWrapper containerRef={sceneRef} className={`absolute ${WINDOW_TOP} right-4 w-80 z-50 overflow-hidden flex flex-col max-h-[60vh] ${WINDOW_CLASS}`}>
             <WindowHeader icon={Map} title={t('scenes.title')} onClose={onClose} closeLabel={t('common.close')}>
                 <IconButton icon={FolderPlus} label={t('common.createFolder')} onClick={() => { setCreateMode('folder'); setIsCreating(true); }} />
                 <IconButton icon={Plus} label={t('scenes.createScene')} onClick={() => { setCreateMode('scene'); setIsCreating(true); }} />
@@ -861,7 +857,7 @@ const MapConfigModal = ({ isOpen, onClose }) => {
     };
 
     return (
-        <WindowWrapper containerRef={mapConfigRef} dragId="mapConfig" className={`absolute ${WINDOW_TOP} right-4 w-80 flex flex-col z-50 ${WINDOW_CLASS}`}>
+        <WindowWrapper containerRef={mapConfigRef} className={`absolute ${WINDOW_TOP} right-4 w-80 flex flex-col z-50 ${WINDOW_CLASS}`}>
             <WindowHeader icon={ImageIcon} title={t('mapConfig.title')} onClose={onClose} closeLabel={t('common.close')} />
             <div className="p-4 space-y-4">
                 <div onClick={() => mapInputRef.current?.click()} className="flex items-center justify-center gap-2 p-3 border border-dashed border-glass-border rounded hover:bg-white/5 cursor-pointer text-sm text-text-secondary hover:text-text-main transition-colors"><ImageIcon size={16}/> {activeScene?.mapImageId ? t('common.changeImage') : t('common.chooseImage')}</div>
@@ -925,7 +921,7 @@ const HelpWindow = ({ isOpen, onClose }) => {
     ];
 
     return (
-        <WindowWrapper containerRef={helpRef} dragId="help" className={`absolute ${WINDOW_TOP} right-4 w-80 max-h-[70vh] flex flex-col z-50 ${WINDOW_CLASS}`}>
+        <WindowWrapper containerRef={helpRef} className={`absolute ${WINDOW_TOP} right-4 w-80 max-h-[70vh] flex flex-col z-50 ${WINDOW_CLASS}`}>
             <WindowHeader icon={HelpCircle} title={t('help.title')} onClose={onClose} closeLabel={t('common.close')} />
             <div className="p-4 space-y-2 overflow-y-auto scrollbar-thin">
                 {shortcuts.map((item, i) => (item.group ? (
