@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from 'react';
+import { Hand } from 'lucide-react';
 import { toForcedNotation } from '../../dice/roll';
 import { useTranslation } from '../../i18n';
+import { useGame } from '../../context/GameContext';
+import { useNetwork } from '../../network';
 
 // Camada de dados 3D, presente em todas as telas (janela principal, janela do mestre e
 // jogadores online). Recebe a rolagem já sorteada e joga os dados com física, forçados a
@@ -9,14 +12,15 @@ import { useTranslation } from '../../i18n';
 // Camadas: os dados ficam acima do mapa (tokens, névoa, luz, desenho) e abaixo da
 // interface: barra superior, janelas e caixas de diálogo continuam por cima e legíveis.
 //
-// Rolagens seguidas entram numa fila: cada uma rola, mostra o resultado e sai antes da
-// próxima. Com outra esperando, o resultado fica menos tempo na tela.
+// O resultado fica na mesa até alguém recolher os dados (botão no cartão). Recolher no
+// mestre limpa todas as telas; um jogador online recolhe só a própria tela.
+// Rolagens seguidas entram numa fila: uma nova rolagem recolhe a anterior depois de um
+// instante, para o resultado dela ainda ser lido.
 //
 // A biblioteca (three.js + cannon-es) só é carregada na primeira rolagem.
 
 const STAGE_ID = 'ecos-dice-stage';
-const SHOW_MS = 5000;      // tempo do resultado na tela
-const SHOW_QUEUED_MS = 1600; // tempo mínimo quando há outra rolagem na fila
+const SHOW_QUEUED_MS = 1600; // tempo mínimo do resultado quando há outra rolagem na fila
 const MAX_QUEUE = 4;      // rolagens esperando; as mais antigas além disso são descartadas
 const EXIT_MS = 380;      // duração da saída de cada dado
 const EXIT_STAGGER = 55;  // atraso entre um dado e o próximo
@@ -54,13 +58,24 @@ const DiceOverlay = () => {
     const [active, setActive] = useState(false);
     const [result, setResult] = useState(null);
     const [leaving, setLeaving] = useState(false);
+    const { broadcastDiceClear } = useGame();
+    const { isPlayer, isHost, shareDiceClear } = useNetwork();
+
+    const gather = () => {
+        if (!result || leaving) return;
+        if (isPlayer) { window.dispatchEvent(new CustomEvent('ecos-dice-clear', { detail: { id: result.id } })); return; }
+        broadcastDiceClear(result.id);
+        if (isHost) shareDiceClear(result.id);
+    };
 
     useEffect(() => {
         let alive = true;
         let boxPromise = null;
         const queue = [];
         let busy = false;
-        let wake = null; // acorda a espera do resultado quando chega outra rolagem
+        let wake = null; // acorda a espera do resultado (nova rolagem ou dados recolhidos)
+        let currentId = null;
+        const gathered = new Set(); // rolagens que alguém mandou recolher
 
         const getBox = () => {
             if (!boxPromise) {
@@ -92,19 +107,21 @@ const DiceOverlay = () => {
             return boxPromise;
         };
 
+        // Espera até `ms` (ou sem limite, com null) ou até alguém chamar wake().
         const sleep = (ms) => new Promise((resolve) => {
+            let timer = null;
             const done = () => { clearTimeout(timer); wake = null; resolve(); };
-            const timer = setTimeout(done, ms);
+            if (ms != null) timer = setTimeout(done, ms);
             wake = done;
         });
 
-        // Mostra o resultado por SHOW_MS, ou só SHOW_QUEUED_MS se outra rolagem chegar.
-        const holdResult = async () => {
+        // O resultado fica até ser recolhido, ou até SHOW_QUEUED_MS se outra rolagem chegar.
+        const holdResult = async (id) => {
             const shownAt = performance.now();
             for (;;) {
-                const target = queue.length ? SHOW_QUEUED_MS : SHOW_MS;
-                const left = target - (performance.now() - shownAt);
-                if (left <= 0 || !alive) return;
+                if (!alive || gathered.has(id)) return;
+                const left = queue.length ? SHOW_QUEUED_MS - (performance.now() - shownAt) : null;
+                if (left != null && left <= 0) return;
                 await sleep(left);
             }
         };
@@ -114,6 +131,7 @@ const DiceOverlay = () => {
             setActive(true);
             while (queue.length && alive) {
                 const roll = queue.shift();
+                currentId = roll.id;
                 setResult(null);
                 setLeaving(false);
                 let box = null;
@@ -127,7 +145,8 @@ const DiceOverlay = () => {
                 if (!alive) return;
                 setResult(roll);
                 window.dispatchEvent(new CustomEvent('ecos-dice-settled', { detail: { id: roll.id } }));
-                await holdResult();
+                await holdResult(roll.id);
+                gathered.delete(roll.id);
                 if (!alive) return;
                 setLeaving(true);
                 if (box) { try { await animateOut(box); } catch { /* nada para limpar */ } }
@@ -135,8 +154,19 @@ const DiceOverlay = () => {
                 setResult(null);
                 setLeaving(false);
             }
+            currentId = null;
             setActive(false);
             busy = false;
+        };
+
+        const onGather = (e) => {
+            const id = e.detail?.id || currentId;
+            if (!id) return;
+            const queued = queue.findIndex(r => r.id === id);
+            if (queued >= 0) { queue.splice(queued, 1); return; }
+            if (id !== currentId) return;
+            gathered.add(id);
+            wake?.();
         };
 
         const onRoll = (e) => {
@@ -149,10 +179,12 @@ const DiceOverlay = () => {
         };
 
         window.addEventListener('ecos-dice-roll', onRoll);
+        window.addEventListener('ecos-dice-clear', onGather);
         return () => {
             alive = false;
             wake?.();
             window.removeEventListener('ecos-dice-roll', onRoll);
+            window.removeEventListener('ecos-dice-clear', onGather);
             // Libera o contexto WebGL ao sair do tabuleiro (senão eles se acumulam).
             boxPromise?.then((box) => {
                 box.running = false;
@@ -175,7 +207,12 @@ const DiceOverlay = () => {
             <div id={STAGE_ID} className="absolute left-1/2 top-[14vh] bottom-[max(25vh,200px)] w-[min(52vw,800px)] -translate-x-1/2" />
             {result && (
                 <div className={`absolute inset-x-0 bottom-32 flex justify-center transition duration-300 ease-in ${leaving ? 'translate-y-3 opacity-0' : 'animate-in fade-in slide-in-from-bottom-2 duration-200'}`} role="status">
-                    <div className="flex items-center gap-4 rounded-xl border border-glass-border bg-surface/95 px-4 py-3 shadow-2xl backdrop-blur-sm">
+                    <div
+                        className="pointer-events-auto flex items-center gap-4 rounded-xl border border-glass-border bg-surface/95 py-2 pl-4 pr-2 shadow-2xl backdrop-blur-sm"
+                        onMouseDown={(e) => e.stopPropagation()}
+                        onMouseUp={(e) => e.stopPropagation()}
+                        onDoubleClick={(e) => e.stopPropagation()}
+                    >
                         <div className="flex max-w-[50vw] flex-wrap items-center gap-1">
                             {result.dice.map((d, i) => {
                                 const sides = parseInt(d.type.slice(1), 10);
@@ -197,6 +234,15 @@ const DiceOverlay = () => {
                             <span className="text-xs text-text-muted">{t('dice.total')}</span>
                             <span className="font-mono text-2xl font-medium tabular-nums text-text-main">{result.total}</span>
                         </div>
+                        <button
+                            onClick={gather}
+                            disabled={leaving}
+                            title={isPlayer ? t('dice.gatherTipLocal') : t('dice.gatherTip')}
+                            className="flex h-10 items-center gap-2 rounded-lg bg-white/[0.06] px-3 text-sm text-text-main transition-colors hover:bg-white/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 active:scale-[0.98] disabled:opacity-50"
+                        >
+                            <Hand size={15} className="text-text-secondary" />
+                            {t('dice.gather')}
+                        </button>
                     </div>
                 </div>
             )}

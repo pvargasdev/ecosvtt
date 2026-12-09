@@ -112,6 +112,7 @@ export const GameProvider = ({ children }) => {
           case 'SYNC_ACTIVE_ADV_ID': setInternalActiveAdventureId(data); break;
           case 'TRIGGER_SFX': window.dispatchEvent(new CustomEvent('ecos-sfx-trigger', { detail: data })); break;
           case 'DICE_ROLL': window.dispatchEvent(new CustomEvent('ecos-dice-roll', { detail: data })); break;
+          case 'DICE_CLEAR': window.dispatchEvent(new CustomEvent('ecos-dice-clear', { detail: data })); break;
       }
       setTimeout(() => { isRemoteUpdate.current = false; }, 50);
   }, [isGMWindow, urlAdvId]); 
@@ -1047,6 +1048,12 @@ export const GameProvider = ({ children }) => {
       window.dispatchEvent(new CustomEvent('ecos-dice-roll', { detail: roll }));
   }, [broadcast]);
 
+  // Recolhe os dados de uma rolagem em todas as janelas.
+  const broadcastDiceClear = useCallback((id) => {
+      broadcast('DICE_CLEAR', { id });
+      window.dispatchEvent(new CustomEvent('ecos-dice-clear', { detail: { id } }));
+  }, [broadcast]);
+
   const triggerSfxRemote = useCallback((sfxItem) => {
       broadcast('TRIGGER_SFX', sfxItem);
       window.dispatchEvent(new CustomEvent('ecos-sfx-trigger', { detail: sfxItem }));
@@ -1514,7 +1521,7 @@ export const GameProvider = ({ children }) => {
     fileMode, library, libraryNotice, setLibraryNotice, autoOpenEntryId, setAutoOpenEntryId,
     loadAdventureEntry, refreshLibrary, openAdventureFile, openAdventurePath, relocateAdventure, showAdventureInFolder,
     soundboard, updateSoundboard, addPlaylist, addTrackToPlaylist, removeTrack, reorderPlaylist, playTrack, stopTrack, setMusicVolume, addTrackFolder, moveTrackItem,
-    addSfx, removeSfx, updateSfx, reorderSfx, setSfxMasterVolume, triggerSfxRemote, broadcastDiceRoll,
+    addSfx, removeSfx, updateSfx, reorderSfx, setSfxMasterVolume, triggerSfxRemote, broadcastDiceRoll, broadcastDiceClear,
     addScene, duplicateScene, updateScene, resizeAllTokens, updateSceneMap, setActiveScene, deleteScene,
     activeTool, setActiveTool, addFogArea, updateFogArea, deleteFogArea, deleteMultipleFogAreas,
     addTokenToLibrary, removeTokenFromLibrary, addTokenInstance, updateTokenInstance, deleteTokenInstance, deleteMultipleTokenInstances, importCharacterAsToken,

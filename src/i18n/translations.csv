@@ -134,6 +134,9 @@ dice.total,Total,Total
 dice.clearTable,Limpar mesa,Clear table
 dice.rolling,Rolando…,Rolling…
 dice.roll,Rolar,Roll
+dice.gather,Recolher,Pick up
+dice.gatherTip,Tira os dados da tela de todos,Removes the dice from everyone's screen
+dice.gatherTipLocal,Tira os dados da sua tela,Removes the dice from your screen
 dice.add,Adicionar um {type},Add one {type}
 dice.remove,Tirar um {type},Remove one {type}
 soundboard.defaultPlaylist,Padrão,Default
