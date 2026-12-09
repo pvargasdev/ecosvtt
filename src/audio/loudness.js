@@ -3,10 +3,12 @@ import LoudnessWorker from './loudness.worker.js?worker&inline';
 
 // Mede quão alto cada áudio soa (LUFS) para todos partirem do mesmo volume base.
 //
-// - Arquivos pequenos são decodificados inteiros (medição exata).
-// - Arquivos grandes (trilhas de horas) seriam gigabytes de áudio decodificado, então
-//   são medidos por amostragem: ~40 trechos espalhados pelo arquivo. MP3 e WAV podem
-//   ser recortados em qualquer ponto; nos outros formatos mede-se o começo do arquivo.
+// Nunca se analisa mais de 60 s de áudio. Sons de até 60 s são medidos inteiros;
+// os mais longos são medidos por trechos aleatórios de 1 a 3 s espalhados pela
+// duração toda (um sorteio por faixa da música, para não amontoar trechos).
+// - WAV e MP3: lê do disco só os bytes desses trechos (rápido em trilhas de horas).
+// - Outros formatos não podem ser recortados no meio: decodifica-se o arquivo (ou o
+//   começo dele, se for enorme) e os trechos são sorteados do áudio decodificado.
 //
 // O arquivo nunca é alterado: o resultado vira um ganho aplicado na reprodução.
 
@@ -17,13 +19,16 @@ const MAX_CUT_DB = -30;
 
 const SAMPLE_RATE = 48000;
 const MB = 1024 * 1024;
-const SLICES = 40;
-const SLICE_BYTES = 384 * 1024;
+const MAX_ANALYSIS_S = 60;   // teto de áudio analisado por arquivo
+const EXCERPT_MIN_S = 1;
+const EXCERPT_MAX_S = 3;
+const MP3_PAD_S = 0.5;       // margem descartada em volta de cada trecho de MP3
+const PARALLEL = 4;          // trechos decodificados ao mesmo tempo
 const HEAD_BYTES = 12 * MB;
 
 const extOf = (name = '') => (name.toLowerCase().match(/\.([a-z0-9]+)$/) || [])[1] || '';
 
-// Tamanho até o qual vale decodificar o arquivo inteiro (≈ 10 min de áudio).
+// Até esse tamanho decodifica o arquivo inteiro, acima só o começo.
 const fullDecodeLimit = (ext) => (ext === 'wav' ? 110 * MB : ext === 'flac' ? 60 * MB : 12 * MB);
 
 let decodeCtx = null;
@@ -35,12 +40,47 @@ const decode = async (arrayBuffer) => {
     return channels;
 };
 
-// Corta o começo e o fim de um trecho decodificado (o decodificador "aquece" ali).
-const trim = (channels, seconds) => {
-    const cut = Math.floor(seconds * SAMPLE_RATE);
-    if (channels[0].length <= cut * 3) return channels;
-    return channels.map(ch => ch.slice(cut, ch.length - cut));
+// Sorteia os trechos (início e duração em segundos) de um áudio com `duration` s.
+// A duração é dividida em faixas iguais e cada trecho cai num ponto aleatório da sua faixa.
+export const pickExcerpts = (duration) => {
+    const lengths = [];
+    let total = 0;
+    while (total < MAX_ANALYSIS_S) {
+        const len = Math.min(EXCERPT_MIN_S + Math.random() * (EXCERPT_MAX_S - EXCERPT_MIN_S), MAX_ANALYSIS_S - total);
+        if (len < 0.4) break;
+        lengths.push(len);
+        total += len;
+    }
+    const band = duration / lengths.length;
+    return lengths.map((len, i) => {
+        const start = i * band + Math.random() * Math.max(0, band - len);
+        return { start: Math.max(0, Math.min(start, duration - len)), len };
+    });
 };
+
+// Recorta `len` s do áudio decodificado, começando `skip` s depois do início.
+const cut = (channels, skip, len) => {
+    const from = Math.floor(skip * SAMPLE_RATE);
+    const to = Math.min(channels[0].length, from + Math.floor(len * SAMPLE_RATE));
+    return to - from >= SAMPLE_RATE * 0.4 ? channels.map(ch => ch.subarray(from, to)) : null;
+};
+
+// Decodifica vários trechos com poucos ao mesmo tempo; trechos que falham são ignorados.
+const decodeExcerpts = async (excerpts, load) => {
+    const out = [];
+    for (let i = 0; i < excerpts.length; i += PARALLEL) {
+        const batch = await Promise.all(excerpts.slice(i, i + PARALLEL).map(ex => load(ex).catch(() => null)));
+        for (const seg of batch) if (seg) out.push(seg);
+    }
+    return out;
+};
+
+const readRange = async (id, start, length) => {
+    const part = await audioDB.getAudioRange(id, Math.max(0, Math.floor(start)), Math.ceil(length));
+    return part ? part.arrayBuffer() : null;
+};
+
+const durationOf = (channels) => channels[0].length / SAMPLE_RATE;
 
 // Cabeçalho de WAV (PCM) para remontar trechos recortados do meio do arquivo.
 const parseWavHeader = (buf) => {
@@ -71,46 +111,76 @@ const wrapWav = (header, pcm) => {
     return out.buffer;
 };
 
-// Trechos decodificados prontos para medir.
+// Tamanho da tag ID3v2 no começo do MP3 (capa do álbum etc.), para pular até o áudio.
+const id3Size = (buf) => {
+    const b = new Uint8Array(buf);
+    if (b.length < 10 || b[0] !== 0x49 || b[1] !== 0x44 || b[2] !== 0x33) return 0;
+    return 10 + ((b[6] & 0x7f) << 21 | (b[7] & 0x7f) << 14 | (b[8] & 0x7f) << 7 | (b[9] & 0x7f)) + (b[5] & 0x10 ? 10 : 0);
+};
+
+// WAV: posição exata de qualquer instante; lê só os bytes de cada trecho.
+const wavSegments = async (meta) => {
+    const head = await readRange(meta.id, 0, 64 * 1024);
+    const wav = head && parseWavHeader(head);
+    if (!wav) return null;
+    const byteRate = new DataView(wav.fmt).getUint32(16, true);
+    if (!byteRate) return null;
+    const duration = (meta.size - wav.dataStart) / byteRate;
+    if (duration <= MAX_ANALYSIS_S) return null; // curto: decodifica inteiro
+    const align = (n) => Math.floor(n / wav.blockAlign) * wav.blockAlign;
+    const segments = await decodeExcerpts(pickExcerpts(duration), async ({ start, len }) => {
+        const pcm = await readRange(meta.id, wav.dataStart + align(start * byteRate), align(len * byteRate));
+        return pcm && pcm.byteLength ? decode(wrapWav(wav, pcm.slice(0, align(pcm.byteLength)))) : null;
+    });
+    return segments.length >= 5 ? segments : null;
+};
+
+// MP3: os quadros se sincronizam sozinhos, então dá para decodificar a partir de qualquer
+// byte. A taxa de bytes por segundo vem de decodificar um pedaço do começo.
+const mp3Segments = async (meta) => {
+    const head = await readRange(meta.id, 0, 10);
+    const audioStart = head ? id3Size(head) : 0;
+    const probeBytes = 256 * 1024;
+    const probe = await readRange(meta.id, audioStart, probeBytes);
+    if (!probe || probe.byteLength < probeBytes) return null; // arquivo pequeno: decodifica inteiro
+    const probeLength = probe.byteLength; // decodeAudioData esvazia o buffer
+    const probeSeconds = durationOf(await decode(probe));
+    if (probeSeconds < 1) return null;
+    const byteRate = probeLength / probeSeconds;
+    const duration = (meta.size - audioStart) / byteRate;
+    if (duration <= MAX_ANALYSIS_S + 2) return null;
+    const segments = await decodeExcerpts(pickExcerpts(duration), async ({ start, len }) => {
+        const from = Math.max(0, start - MP3_PAD_S);
+        const buf = await readRange(meta.id, audioStart + from * byteRate, (len + 2 * MP3_PAD_S) * byteRate);
+        // Descarta a margem: o decodificador "aquece" no começo de um corte no meio do arquivo.
+        return buf ? cut(await decode(buf), start - from, len) : null;
+    });
+    return segments.length >= 5 ? segments : null;
+};
+
+// Trechos decodificados prontos para medir (no máximo 60 s somados).
 const collectSegments = async (meta) => {
     const ext = extOf(meta.name);
     const size = meta.size || 0;
 
-    if (!size || size <= fullDecodeLimit(ext)) {
-        const blob = await audioDB.getAudio(meta.id);
-        if (!blob) return { segments: [], method: 'none' };
-        return { segments: [await decode(await blob.arrayBuffer())], method: 'full' };
+    if (size && (ext === 'wav' || ext === 'mp3')) {
+        try {
+            const segments = ext === 'wav' ? await wavSegments(meta) : await mp3Segments(meta);
+            if (segments) return { segments, method: 'sampled' };
+        } catch { /* segue para a decodificação comum */ }
     }
 
-    const segments = [];
-    if (ext === 'mp3' || ext === 'wav') {
-        let wav = null;
-        if (ext === 'wav') {
-            const head = await audioDB.getAudioRange(meta.id, 0, 64 * 1024);
-            wav = head && parseWavHeader(await head.arrayBuffer());
-        }
-        for (let i = 0; i < SLICES; i++) {
-            const start = Math.floor(size * (0.04 + 0.92 * (i / (SLICES - 1))));
-            try {
-                const part = await audioDB.getAudioRange(meta.id, start, SLICE_BYTES);
-                if (!part) continue;
-                let buf = await part.arrayBuffer();
-                if (wav) {
-                    const offset = (start - wav.dataStart) % wav.blockAlign;
-                    const aligned = buf.slice(offset > 0 ? wav.blockAlign - offset : 0);
-                    buf = wrapWav(wav, aligned.slice(0, aligned.byteLength - (aligned.byteLength % wav.blockAlign)));
-                }
-                segments.push(trim(await decode(buf), ext === 'mp3' ? 0.3 : 0));
-            } catch { /* trecho que não decodificou: segue com os outros */ }
-            await new Promise(r => setTimeout(r, 0));
-        }
-        if (segments.length >= 5) return { segments, method: 'sampled' };
-    }
-
-    // Outros formatos (ou amostragem que falhou): mede o começo do arquivo.
-    const head = await audioDB.getAudioRange(meta.id, 0, HEAD_BYTES);
-    if (!head) return { segments: [], method: 'none' };
-    return { segments: [await decode(await head.arrayBuffer())], method: 'head' };
+    // Arquivo curto ou formato não recortável: decodifica (inteiro, ou o começo se enorme).
+    const whole = !size || size <= fullDecodeLimit(ext);
+    const buf = whole
+        ? await (await audioDB.getAudio(meta.id))?.arrayBuffer()
+        : await readRange(meta.id, 0, HEAD_BYTES);
+    if (!buf) return { segments: [], method: 'none' };
+    const channels = await decode(buf);
+    const duration = durationOf(channels);
+    if (duration <= MAX_ANALYSIS_S) return { segments: [channels], method: whole ? 'full' : 'head' };
+    const segments = pickExcerpts(duration).map(({ start, len }) => cut(channels, start, len)).filter(Boolean);
+    return { segments, method: whole ? 'sampled' : 'head' };
 };
 
 let worker = null;

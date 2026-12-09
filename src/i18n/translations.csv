@@ -129,13 +129,13 @@ pins.icon,Ícone,Icon
 pins.color,Cor,Color
 pins.saveChanges,Salvar alterações,Save changes
 pins.createPin,Criar pin,Create pin
-dice.clickToRemove,Clique para remover,Click to remove
 dice.title,Rolagem de dados,Dice roller
 dice.total,Total,Total
-dice.emptyTable,Mesa vazia,Empty table
 dice.clearTable,Limpar mesa,Clear table
 dice.rolling,Rolando…,Rolling…
 dice.roll,Rolar,Roll
+dice.add,Adicionar um {type},Add one {type}
+dice.remove,Tirar um {type},Remove one {type}
 soundboard.defaultPlaylist,Padrão,Default
 soundboard.generalPlaylist,Geral,General
 soundboard.musicTab,Música,Music
@@ -393,7 +393,6 @@ fog.count_one,{count} área,{count} area
 help.undo,Desfazer,Undo
 help.redo,Refazer,Redo
 help.lightWalls,Desenhar paredes (Esc termina),Draw walls (Esc finishes)
-dice.emptyHint,Escolha os dados abaixo e role,Pick dice below and roll
 dice.modifier,Modificador,Modifier
 dice.modifierDown,Diminuir modificador,Decrease modifier
 dice.modifierUp,Aumentar modificador,Increase modifier

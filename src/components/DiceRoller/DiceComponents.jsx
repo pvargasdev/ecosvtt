@@ -1,7 +1,6 @@
 import React from 'react';
-import { useTranslation } from '../../i18n';
 
-const showSmaller = false;
+// Ícones de contorno de cada dado, usados na lista da janela de dados.
 
 const D4Icon = ({ className }) => (
   <svg viewBox="0 0 100 100" className={className} fill="none" stroke="currentColor" strokeWidth="6" strokeLinejoin="round">
@@ -41,81 +40,7 @@ const D20Icon = ({ className }) => (
 
 const ICON_MAP = { d4: D4Icon, d6: D6Icon, d8: D8Icon, d10: D10Icon, d12: D12Icon, d20: D20Icon };
 
-export const Die = ({ type, value, isRolling, index, onRemove, isMax, isMin, showResult }) => {
-  const t = useTranslation();
-  const IconComponent = ICON_MAP[type] || D6Icon;
-  
-  const animationDelay = isRolling ? `${index * 0.05}s` : '0s';
-
-  let containerClass = "relative w-16 h-16 flex items-center justify-center transition duration-500 select-none";
-  let iconClass = "w-full h-full transition duration-300";
-  let textClass = "absolute inset-0 flex items-center justify-center font-medium text-2xl drop-shadow-[0_2px_4px_rgba(0,0,0,1)] z-10 pointer-events-none transition-colors duration-300";
-
-  if (isRolling) {
-    containerClass += " opacity-90 animate-shake-blur";
-    iconClass += " text-neon-purple blur-[1px]";
-    textClass += " text-white";
-  } 
-
-  else {
-    containerClass += " cursor-pointer group animate-pop-in";
-
-    if (showResult && value == 20) {
-      containerClass += " z-10";
-      iconClass += " text-neon-purple";
-      textClass += " text-white";
-    } else if (showResult && isMin && showSmaller) {
-      containerClass += " opacity-60 scale-95";
-      iconClass += " text-neon-purple";
-      textClass += " text-white";
-    } else {
-      iconClass += " text-neon-purple";
-      textClass += " text-white";
-    }
-
-    iconClass += " group-hover:text-red-500";
-    textClass += " group-hover:text-red-100";
-  }
-
-  return (
-    <div 
-      onClick={!isRolling ? onRemove : undefined}
-      className={containerClass}
-      style={{ animationDelay }}
-      title={!isRolling ? t('dice.clickToRemove') : ""}
-    >
-      <IconComponent className={iconClass} />
-
-      {!isRolling && value !== null && (
-        <span className={textClass}>
-          {value}
-        </span>
-      )}
-      
-      {value === null && !isRolling && (
-        <span className="absolute inset-0 flex items-center justify-center font-medium text-xs text-neon-purple/60 group-hover:text-red-500/60 pointer-events-none pb-0.5 transition-colors">
-          {type}
-        </span>
-      )}
-    </div>
-  );
-};
-
-export const DieSelector = ({ type, count, onClick }) => {
-  const IconComponent = ICON_MAP[type];
-  return (
-    <button 
-      onClick={onClick}
-      className="relative group flex flex-col items-center justify-center w-12 h-12 bg-white/5 border border-white/10 rounded-lg hover:bg-neon-purple/10 hover:border-neon-purple active:scale-95 transition"
-    >
-      <IconComponent className="w-6 h-6 text-text-muted group-hover:text-text-main transition-colors" />
-      <span className="text-[11px] font-medium text-text-muted mt-1 group-hover:text-white transition-colors">{type}</span>
-      
-      {count > 0 && (
-        <div className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-neon-purple text-black text-[11px] font-medium rounded-full flex items-center justify-center shadow-lg border border-black animate-in zoom-in duration-200">
-            {count}
-        </div>
-      )}
-    </button>
-  );
+export const DieIcon = ({ type, className }) => {
+  const Icon = ICON_MAP[type] || D6Icon;
+  return <Icon className={className} />;
 };
