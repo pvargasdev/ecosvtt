@@ -37,6 +37,23 @@ export const TipButton = ({ tip, shortcut, tipAlign, className, style, children,
     );
 };
 
+// Ação com ícone e rótulo nas barras contextuais (ex.: apagar tudo).
+export const ActionButton = ({ icon, label, tip, shortcut, onClick, disabled, danger }) => {
+    const Icon = icon;
+    return (
+        <TipButton
+            onClick={onClick}
+            disabled={disabled}
+            tip={tip}
+            shortcut={shortcut}
+            className={`flex h-8 items-center gap-2 rounded-lg px-2 text-[13px] text-text-secondary transition-colors disabled:pointer-events-none disabled:opacity-40 ${danger ? 'hover:bg-red-500/15 hover:text-red-400' : 'hover:bg-white/5 hover:text-text-main'}`}
+        >
+            <Icon size={16} />
+            {label}
+        </TipButton>
+    );
+};
+
 // Botão de ícone padrão da barra.
 export const ToolbarButton = ({ icon, label, shortcut, active = false, onClick, disabled, danger, tooltipAlign, children }) => {
     const Icon = icon;

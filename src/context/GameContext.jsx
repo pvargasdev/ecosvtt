@@ -111,6 +111,7 @@ export const GameProvider = ({ children }) => {
           case 'SYNC_CUSTOM_SYSTEMS': setCustomSystems(data); break;
           case 'SYNC_ACTIVE_ADV_ID': setInternalActiveAdventureId(data); break;
           case 'TRIGGER_SFX': window.dispatchEvent(new CustomEvent('ecos-sfx-trigger', { detail: data })); break;
+          case 'DICE_ROLL': window.dispatchEvent(new CustomEvent('ecos-dice-roll', { detail: data })); break;
       }
       setTimeout(() => { isRemoteUpdate.current = false; }, 50);
   }, [isGMWindow, urlAdvId]); 
@@ -1040,6 +1041,12 @@ export const GameProvider = ({ children }) => {
       setActiveAdvSoundboard(prev => ({ ...prev, masterVolume: { ...(prev.masterVolume || {}), music: val } }));
   }, [internalActiveAdventureId]);
 
+  // Rolagem de dados: mostra os dados 3D nesta janela e na outra janela local.
+  const broadcastDiceRoll = useCallback((roll) => {
+      broadcast('DICE_ROLL', roll);
+      window.dispatchEvent(new CustomEvent('ecos-dice-roll', { detail: roll }));
+  }, [broadcast]);
+
   const triggerSfxRemote = useCallback((sfxItem) => {
       broadcast('TRIGGER_SFX', sfxItem);
       window.dispatchEvent(new CustomEvent('ecos-sfx-trigger', { detail: sfxItem }));
@@ -1492,7 +1499,7 @@ export const GameProvider = ({ children }) => {
     fileMode, library, libraryNotice, setLibraryNotice, autoOpenEntryId, setAutoOpenEntryId,
     loadAdventureEntry, refreshLibrary, openAdventureFile, openAdventurePath, relocateAdventure, showAdventureInFolder,
     soundboard, updateSoundboard, addPlaylist, addTrackToPlaylist, removeTrack, reorderPlaylist, playTrack, stopTrack, setMusicVolume, addTrackFolder, moveTrackItem,
-    addSfx, removeSfx, updateSfx, reorderSfx, setSfxMasterVolume, triggerSfxRemote,
+    addSfx, removeSfx, updateSfx, reorderSfx, setSfxMasterVolume, triggerSfxRemote, broadcastDiceRoll,
     addScene, duplicateScene, updateScene, updateSceneMap, setActiveScene, deleteScene,
     activeTool, setActiveTool, addFogArea, updateFogArea, deleteFogArea, deleteMultipleFogAreas,
     addTokenToLibrary, removeTokenFromLibrary, addTokenInstance, updateTokenInstance, deleteTokenInstance, deleteMultipleTokenInstances, importCharacterAsToken,

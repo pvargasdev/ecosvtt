@@ -12,6 +12,8 @@ contextBridge.exposeInMainWorld('electron', {
     getAudio: (id) => ipcRenderer.invoke('get-audio', id),
     deleteAudio: (id) => ipcRenderer.invoke('delete-audio', id),
     listAudio: () => ipcRenderer.invoke('list-audio'),
+    getAudioRange: (id, start, length) => ipcRenderer.invoke('get-audio-range', id, start, length),
+    updateAudioMeta: (id, patch) => ipcRenderer.invoke('update-audio-meta', id, patch),
 
     openGMWindow: (advId) => ipcRenderer.invoke('open-gm-window', advId),
     onGMStatusChange: (cb) => {

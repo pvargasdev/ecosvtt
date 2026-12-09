@@ -1,12 +1,12 @@
 import React from 'react';
-import { Brush, Eraser } from 'lucide-react';
+import { Brush, Eraser, Trash2 } from 'lucide-react';
 import { useTranslation } from '../../../i18n';
-import { SegmentedControl, ToolbarDivider } from './ToolbarParts';
+import { SegmentedControl, ToolbarDivider, ActionButton } from './ToolbarParts';
 import { MODE_ACCENTS } from './theme';
 import { Swatches } from '../../ui/controls';
 
 // Conteúdo da barra contextual do modo de desenho.
-const DrawingToolbar = ({ activeTool, setActiveTool, brushColor, setBrushColor, brushSize, setBrushSize, setIsResizingBrush, colors }) => {
+const DrawingToolbar = ({ activeTool, setActiveTool, brushColor, setBrushColor, brushSize, setBrushSize, setIsResizingBrush, colors, canClear, onClear }) => {
     const t = useTranslation();
     const isBrush = activeTool === 'brush';
 
@@ -26,7 +26,7 @@ const DrawingToolbar = ({ activeTool, setActiveTool, brushColor, setBrushColor, 
                 <>
                     <ToolbarDivider />
                     <div className="px-2">
-                        <Swatches colors={colors} value={brushColor} onChange={setBrushColor} custom={false} />
+                        <Swatches colors={colors} value={brushColor} onChange={setBrushColor} customTitle={t('toolbar.customColor')} />
                     </div>
                 </>
             )}
@@ -46,6 +46,9 @@ const DrawingToolbar = ({ activeTool, setActiveTool, brushColor, setBrushColor, 
                 />
                 <span className="w-12 text-right font-mono text-xs tabular-nums text-text-main">{brushSize} px</span>
             </div>
+
+            <ToolbarDivider />
+            <ActionButton icon={Trash2} label={t('draw.clearAll')} tip={t('draw.clearAllTip')} onClick={onClear} disabled={!canClear} danger />
         </div>
     );
 };

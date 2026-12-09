@@ -70,7 +70,6 @@ scenes.deleteSceneQuestion,Excluir cena?,Delete scene?
 scenes.defaultFirstScene,Cena 1,Scene 1
 mapConfig.title,Imagem de fundo,Background image
 mapConfig.scale,Escala (%),Scale (%)
-mapConfig.reset,Resetar,Reset
 mapConfig.resetTitle,Resetar para 100%,Reset to 100%
 mapConfig.optimizedNotice,Imagem original ({width}×{height}px) otimizada para melhor desempenho. O tamanho no mapa foi mantido.,Original image ({width}×{height}px) optimized for better performance. Its size on the map was preserved.
 help.title,Comandos,Controls
@@ -117,11 +116,8 @@ toolbar.leave,Sair,Leave
 toolbar.leaveAdventureQuestion,Sair da aventura?,Leave the adventure?
 board.gmView,Tela do mestre,GM screen
 board.drawNeedsBackground,Adicione uma imagem de fundo para desenhar,Add a background image to draw
-pins.addPin,Adicionar pin,Add pin
-pins.goToScene,Ir para cena,Go to scene
 pins.newPin,Novo pin,New pin
 pins.editPin,Editar pin,Edit pin
-pins.titleLabel,Título,Title
 pins.description,Descrição (aparece ao passar o mouse),Description (shown on hover)
 pins.sceneLink,Link para cena (opcional),Link to scene (optional)
 pins.none,Nenhuma,None
@@ -367,8 +363,8 @@ lighting.lightTitle,Luz,Light
 lighting.previewOn,Vendo como os jogadores,Previewing as players
 lighting.hints.empty,Use [Parede] para bloquear a luz | e [+ Luz] para posicionar luzes,Use [Wall] to block light | and [+ Light] to place lights
 lighting.hints.lightSelected,Luz selecionada | [Arraste] para mover | [Alças] mudam alcance e direção | [Ctrl+D] duplica | [Delete] exclui,Light selected | [Drag] to move | [Handles] change range and direction | [Ctrl+D] duplicates | [Delete] removes
-toolbar.hints.fog,[Arraste] para cobrir uma área | [Clique] numa névoa para selecioná-la | [Delete] remove a névoa selecionada,[Drag] to cover an area | [Click] a fog area to select it | [Delete] removes the selected fog
-toolbar.hints.draw,[Arraste] para desenhar sobre o mapa | troque para a [Borracha] para apagar,[Drag] to draw on the map | switch to the [Eraser] to erase
+toolbar.hints.fog,[Arraste] para cobrir uma área | [F] troca retângulo / forma livre | [Clique] seleciona | [R] revela sem apagar | [Delete] exclui,[Drag] to cover an area | [F] switches rectangle / freeform | [Click] selects | [R] reveals without deleting | [Delete] removes
+toolbar.hints.draw,[Arraste] para desenhar | [Shift + arrastar] faz uma linha reta | as teclas de colchete mudam o tamanho | troque para a [Borracha] para apagar,[Drag] to draw | [Shift + drag] draws a straight line | the bracket keys change the size | switch to the [Eraser] to erase
 toolbar.hints.drawNeedsBackground,Adicione uma [imagem de fundo] para poder desenhar,Add a [background image] to draw
 board.emptyScene,Cena vazia. Adicione uma imagem de fundo ou arraste tokens da biblioteca para o mapa.,Empty scene. Add a background image or drag tokens from the library onto the map.
 help.groups.general,Geral,General
@@ -393,3 +389,67 @@ fog.count_one,{count} área,{count} area
 help.undo,Desfazer,Undo
 help.redo,Refazer,Redo
 help.lightWalls,Desenhar paredes (Esc termina),Draw walls (Esc finishes)
+dice.emptyHint,Escolha os dados abaixo e role,Pick dice below and roll
+dice.modifier,Modificador,Modifier
+dice.modifierDown,Diminuir modificador,Decrease modifier
+dice.modifierUp,Aumentar modificador,Increase modifier
+dice.history,Rolagens recentes,Recent rolls
+dice.rollAgain,Rolar de novo,Roll again
+soundboard.leveling,Nivelando volume…,Leveling volume…
+soundboard.levelingTip,Medindo o volume desta faixa para ela tocar no mesmo nível das outras,Measuring this track's loudness so it plays at the same level as the others
+pins.gmOnly,Só o mestre vê,Only the GM sees it
+pins.goTo,Ir para {scene},Go to {scene}
+pins.showLabel,Mostrar o título no mapa,Show the title on the map
+toolbar.customColor,Outra cor,Other color
+draw.clearAll,Apagar desenho,Clear drawing
+draw.clearAllTip,Apaga todo o desenho desta cena (Ctrl+Z desfaz),Clears all drawing in this scene (Ctrl+Z undoes)
+fog.shapeRect,Retângulo,Rectangle
+fog.shapeRectTip,Arraste para cobrir um retângulo,Drag to cover a rectangle
+fog.shapeFree,Forma livre,Freeform
+fog.shapeFreeTip,Contorne a área com o mouse,Outline the area with the mouse
+fog.selected,{count} selecionadas,{count} selected
+fog.selected_one,{count} selecionada,{count} selected
+fog.reveal,Revelar,Reveal
+fog.revealTip,Mostra a área aos jogadores sem apagar a névoa,Shows the area to players without deleting the fog
+fog.cover,Cobrir de novo,Cover again
+fog.coverTip,Esconde a área dos jogadores outra vez,Hides the area from players again
+mapConfig.remove,Remover,Remove
+mapConfig.removeTip,Remove a imagem e o desenho desta cena,Removes this scene's image and drawing
+mapConfig.grid,Grade,Grid
+mapConfig.gridSize,Tamanho da célula,Cell size
+mapConfig.gridOffsetX,Posição X,Position X
+mapConfig.gridOffsetY,Posição Y,Position Y
+mapConfig.gridOpacity,Opacidade,Opacity
+mapConfig.gridColor,Cor das linhas,Line color
+mapConfig.gridSnap,Encaixar tokens na grade,Snap tokens to the grid
+mapConfig.gridSnapHint,Segure Alt ao soltar um token para posicioná-lo livremente.,Hold Alt when dropping a token to place it freely.
+colors.orange,Laranja,Orange
+colors.purple,Roxo,Purple
+pins.icons.place,Local,Place
+pins.icons.star,Destaque,Highlight
+pins.icons.flag,Bandeira,Flag
+pins.icons.danger,Perigo,Danger
+pins.icons.skull,Morte,Death
+pins.icons.combat,Combate,Combat
+pins.icons.shield,Defesa,Defense
+pins.icons.secret,Segredo,Secret
+pins.icons.talk,Conversa,Conversation
+pins.icons.quest,Missão,Quest
+pins.icons.lore,Conhecimento,Lore
+pins.icons.key,Chave,Key
+pins.icons.treasure,Tesouro,Treasure
+pins.icons.gem,Joia,Gem
+pins.icons.crown,Nobreza,Nobility
+pins.icons.door,Entrada,Entrance
+pins.icons.house,Casa,House
+pins.icons.castle,Castelo,Castle
+pins.icons.tavern,Taverna,Tavern
+pins.icons.camp,Acampamento,Camp
+pins.icons.forest,Floresta,Forest
+pins.icons.mountain,Montanha,Mountain
+pins.icons.water,Água,Water
+pins.icons.fire,Fogo,Fire
+help.fogShape,Alternar retângulo / forma livre,Toggle rectangle / freeform
+help.fogReveal,Revelar ou cobrir a névoa selecionada,Reveal or cover the selected fog
+help.drawLine,Linha reta,Straight line
+help.brushSize,Diminuir / aumentar o pincel,Shrink / grow the brush

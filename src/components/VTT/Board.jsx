@@ -7,13 +7,18 @@ import { Plus, Trash2, Import, Upload, Copy, Edit2, X, Check, Monitor, ArrowLeft
 
 import Pin from './Pins/Pin';
 import PinModal from './Pins/PinModal';
-import ContextMenu from './Pins/ContextMenu';
 import AudioController from '../../components/AudioController';
+import DiceOverlay from '../DiceRoller/DiceOverlay';
 import MainMenu from '../../components/MainMenu/MainMenu';
 import { useTranslation } from '../../i18n';
 import { useNetwork } from '../../network';
 import PlayerHUD from '../Network/PlayerHUD';
 import LightingLayer from '../Lighting/LightingLayer';
+import FogArea from './FogArea';
+import SceneGrid from './SceneGrid';
+import { getGrid, snapTokenPosition } from './grid';
+import { fogAreaFromPoints } from '../../fog/shapes';
+import { MODE_ACCENTS } from './Toolbar/theme';
 import LightingEditor from '../Lighting/LightingEditor';
 import LightPropertiesPanel from '../Lighting/LightPropertiesPanel';
 import LightingHints from '../Lighting/LightingHints';
@@ -91,7 +96,7 @@ const Board = ({ showUI }) => {
     exportAdventure, importAdventure,
     isGMWindow, isGMWindowOpen,
     addPin, updatePin, deletePin, deleteMultiplePins,
-    brushSize, brushColor, updateSceneDrawing, updateSceneLighting
+    brushSize, setBrushSize, brushColor, updateSceneDrawing, updateSceneLighting
   } = useGame();
   const t = useTranslation();
   const { isPlayer, isHost, shareView } = useNetwork();
@@ -143,6 +148,8 @@ const Board = ({ showUI }) => {
   });
   
   const [fogDrawing, setFogDrawing] = useState({ isDrawing: false, startX: 0, startY: 0, currentX: 0, currentY: 0 });
+  // Forma da névoa nova: retângulo (arrastar) ou forma livre (contornar com o mouse).
+  const [fogShape, setFogShape] = useState('rect');
   const [isSpacePressed, setIsSpacePressed] = useState(false);
   
   const [mapParams, setMapParams] = useState({ url: null, id: null });
@@ -150,7 +157,6 @@ const Board = ({ showUI }) => {
   const [mapPreview, setMapPreview] = useState(null); // miniatura exibida enquanto o mapa baixa (jogador)
   const mapLoadingRef = useRef(null);
 
-  const [contextMenu, setContextMenu] = useState(null);
   const [pinModal, setPinModal] = useState({ open: false, data: null, position: { x: 0, y: 0 } });
   const [newAdvName, setNewAdvName] = useState("");
   const [deleteModal, setDeleteModal] = useState(null); 
@@ -167,6 +173,9 @@ const Board = ({ showUI }) => {
   const [displayScene, setDisplayScene] = useState(null); 
 
   const [isResizingBrush, setIsResizingBrush] = useState(false);
+  // Linha reta do pincel (Shift ao começar o traço): ponto inicial e prévia.
+  const lineStartRef = useRef(null);
+  const [linePreview, setLinePreview] = useState(null);
 
   // Iluminação: ferramenta e seleção do modo de luz (compartilhadas com a barra superior).
   const lightingEditorRef = useRef(null);
@@ -188,6 +197,7 @@ const Board = ({ showUI }) => {
   // Escala final do mapa no mundo: escala escolhida pelo usuário × compensação da
   // redução de resolução aplicada na importação de imagens muito grandes.
   const effectiveMapScale = (displayScene?.mapScale || 1) * (displayScene?.mapResolutionScale || 1);
+  const sceneGrid = useMemo(() => getGrid(displayScene), [displayScene?.grid]);
   const hasMapSize = mapParams.url && mapSize.url === mapParams.url && mapSize.w > 0;
 
   // Converte coordenadas da tela para coordenadas em pixels da imagem do mapa.
@@ -286,7 +296,9 @@ const Board = ({ showUI }) => {
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       ctx.clearRect(0, 0, mapSize.w, mapSize.h);
 
-      if (!layer) return;
+      // Camada apagada: esquece o último traço salvo, senão desfazer (que devolve
+      // exatamente essa camada) seria ignorado e o desenho não voltaria.
+      if (!layer) { lastSavedLayerRef.current = null; return; }
       let cancelled = false;
       const savedLayer = new Image();
       savedLayer.onload = () => {
@@ -582,6 +594,21 @@ const Board = ({ showUI }) => {
 
         const key = e.key.toLowerCase();
 
+        // R revela ou cobre de novo a névoa selecionada; F alterna retângulo / forma livre.
+        if (activeTool === 'fogOfWar' && !isPlayer && !ctrl && (key === 'r' || key === 'f')) {
+            e.preventDefault();
+            if (key === 'r') toggleRevealSelectedFog();
+            else setFogShape(s => (s === 'rect' ? 'free' : 'rect'));
+            return;
+        }
+
+        // [ e ] diminuem e aumentam o pincel/borracha.
+        if ((activeTool === 'brush' || activeTool === 'eraser') && (key === '[' || key === ']')) {
+            e.preventDefault();
+            setBrushSize(s => Math.max(2, Math.min(150, s + (key === ']' ? 4 : -4))));
+            return;
+        }
+
         if (key === 'g') {
             e.preventDefault();
             const container = containerRef.current;
@@ -863,12 +890,11 @@ const Board = ({ showUI }) => {
       const rect = containerRef.current.getBoundingClientRect();
       const worldX = (e.clientX - rect.left - view.x) / view.scale;
       const worldY = (e.clientY - rect.top - view.y) / view.scale;
-      setContextMenu({ x: e.clientX - rect.left, y: e.clientY - rect.top, worldX, worldY });
+      openPinModal(null, { x: worldX, y: worldY });
   };
 
   const handleMouseDown = (e) => {
     if (e.target.closest('.vtt-ui-layer')) return;
-    if (contextMenu) setContextMenu(null);
     if (e.button === 1 || (isSpacePressed && e.button === 0)) {
         setInteraction({ mode: 'PANNING', startX: e.clientX, startY: e.clientY, initialViewX: targetViewRef.current.x, initialViewY: targetViewRef.current.y });
         return;
@@ -896,7 +922,7 @@ const Board = ({ showUI }) => {
         const rect = containerRef.current.getBoundingClientRect();
         const wX = (e.clientX - rect.left - view.x) / view.scale;
         const wY = (e.clientY - rect.top - view.y) / view.scale;
-        setFogDrawing({ isDrawing: true, startX: wX, startY: wY, currentX: wX, currentY: wY });
+        setFogDrawing({ isDrawing: true, startX: wX, startY: wY, currentX: wX, currentY: wY, points: fogShape === 'free' ? [[wX, wY]] : null });
     }
     if (activeTool === 'brush' || activeTool === 'eraser') {
         if (e.button !== 0) return;
@@ -922,6 +948,12 @@ const Board = ({ showUI }) => {
         } else {
             ctx.globalCompositeOperation = 'source-over';
             ctx.strokeStyle = brushColor || '#4ade80'; 
+        }
+        if (e.shiftKey) {
+            // Shift: linha reta, desenhada ao soltar o botão.
+            lineStartRef.current = { x, y };
+            setLinePreview({ x0: x, y0: y, x1: x, y1: y });
+            return;
         }
         ctx.lineTo(x, y);
         ctx.stroke();
@@ -961,7 +993,7 @@ const Board = ({ showUI }) => {
     if (activeTool === 'fogOfWar') {
         e.stopPropagation();
         const w = toWorld(e);
-        setFogDrawing({ isDrawing: true, startX: w.x, startY: w.y, currentX: w.x, currentY: w.y, clickedFogId: id, multi: e.ctrlKey || e.metaKey });
+        setFogDrawing({ isDrawing: true, startX: w.x, startY: w.y, currentX: w.x, currentY: w.y, clickedFogId: id, multi: e.ctrlKey || e.metaKey, points: fogShape === 'free' ? [[w.x, w.y]] : null });
         return;
     }
     if (activeTool !== 'select') return;
@@ -1009,7 +1041,13 @@ const Board = ({ showUI }) => {
         const rect = containerRef.current.getBoundingClientRect();
         const wX = (e.clientX - rect.left - view.x) / view.scale;
         const wY = (e.clientY - rect.top - view.y) / view.scale;
-        setFogDrawing(prev => ({ ...prev, currentX: wX, currentY: wY }));
+        setFogDrawing(prev => {
+            if (!prev.points) return { ...prev, currentX: wX, currentY: wY };
+            // Forma livre: guarda um ponto a cada ~4px de tela para o contorno ficar leve.
+            const [lx, ly] = prev.points[prev.points.length - 1];
+            if (Math.hypot(wX - lx, wY - ly) * view.scale < 4) return prev;
+            return { ...prev, currentX: wX, currentY: wY, points: [...prev.points, [wX, wY]] };
+        });
         return;
     }
     if (interaction.mode === 'PANNING') {
@@ -1037,16 +1075,26 @@ const Board = ({ showUI }) => {
         const canvas = canvasRef.current;
         if (!canvas) return;
         
-        const ctx = canvas.getContext('2d');
         const { x, y } = getCanvasCoordinates(e);
-
+        if (lineStartRef.current) {
+            const s0 = lineStartRef.current;
+            setLinePreview({ x0: s0.x, y0: s0.y, x1: x, y1: y });
+            return;
+        }
+        const ctx = canvas.getContext('2d');
         ctx.lineTo(x, y);
         ctx.stroke();
         return;
     }
   };
 
+  // O mesmo mouseup chega pelo tabuleiro e pelo ouvinte global da janela: trata uma vez só
+  // (senão uma área de névoa recém-desenhada era criada em dobro).
+  const handledMouseUpRef = useRef(null);
   const handleMouseUp = (e) => {
+      const nativeUp = e?.nativeEvent || e;
+      if (nativeUp && handledMouseUpRef.current === nativeUp) return;
+      handledMouseUpRef.current = nativeUp || null;
       if (activeTool === 'lighting') {
           lightingEditorRef.current?.pointerUp();
           const start = lightClickStartRef.current;
@@ -1056,11 +1104,14 @@ const Board = ({ showUI }) => {
           }
       }
       if (fogDrawing.isDrawing && activeTool === 'fogOfWar') {
-          const { startX, startY, currentX, currentY } = fogDrawing;
+          const { startX, startY, currentX, currentY, points } = fogDrawing;
           const w = currentX - startX;
           const h = currentY - startY;
-          if (Math.abs(w) > 10 && Math.abs(h) > 10 && activeScene) {
-              addFogArea(activeScene.id, { x: Math.min(startX, currentX), y: Math.min(startY, currentY), width: Math.abs(w), height: Math.abs(h), color: 'rgba(0, 0, 0, 0.85)' });
+          const freeArea = points && points.length >= 3 ? fogAreaFromPoints(points) : null;
+          if (freeArea && freeArea.width > 10 && freeArea.height > 10 && activeScene) {
+              addFogArea(activeScene.id, freeArea);
+          } else if (!points && Math.abs(w) > 10 && Math.abs(h) > 10 && activeScene) {
+              addFogArea(activeScene.id, { x: Math.min(startX, currentX), y: Math.min(startY, currentY), width: Math.abs(w), height: Math.abs(h) });
           } else if (fogDrawing.clickedFogId) {
               const id = fogDrawing.clickedFogId;
               setSelectedFogIds(prev => {
@@ -1073,13 +1124,32 @@ const Board = ({ showUI }) => {
           }
           setFogDrawing({ isDrawing: false, startX: 0, startY: 0, currentX: 0, currentY: 0 });
       }
+      // Fim do arraste de tokens: encaixa na grade (Alt solta o token sem encaixar).
+      if (interaction.mode === 'DRAGGING' && activeScene && sceneGrid.enabled && sceneGrid.snap && !e?.altKey) {
+          selectedIds.forEach(id => {
+              const tk = activeScene.tokens.find(x => x.id === id);
+              if (!tk) return;
+              const pos = snapTokenPosition(tk.x, tk.y, TOKEN_BASE_SIZE * (tk.scale || 1), sceneGrid);
+              if (pos.x !== tk.x || pos.y !== tk.y) updateTokenInstance(activeScene.id, id, pos);
+          });
+      }
       setInteraction({ mode: 'IDLE', activeTokenId: null, activeFogId: null, activePinId: null, initialPositions: {} });
       if (isDrawingRef.current) {
           isDrawingRef.current = false;
+          if (lineStartRef.current) setLinePreview(null);
           const canvas = canvasRef.current;
           if (canvas && activeScene) {
               const ctx = canvas.getContext('2d');
+              if (lineStartRef.current && e) {
+                  const s0 = lineStartRef.current;
+                  const { x, y } = getCanvasCoordinates(e);
+                  ctx.beginPath();
+                  ctx.moveTo(s0.x, s0.y);
+                  ctx.lineTo(x, y);
+                  ctx.stroke();
+              }
               ctx.closePath();
+              lineStartRef.current = null;
               const sceneId = activeScene.id;
               // toBlob codifica fora da thread principal, evitando travadas ao soltar o traço.
               canvas.toBlob((blob) => {
@@ -1107,7 +1177,10 @@ const Board = ({ showUI }) => {
           const wX = (e.clientX - rect.left - view.x) / view.scale;
           const wY = (e.clientY - rect.top - view.y) / view.scale;
           if (json.type === 'library_token' && activeScene) {
-             addTokenInstance(activeScene.id, { x: wX - 35, y: wY - 35, imageId: json.imageId, imageSrc: json.imageSrc });
+             const pos = sceneGrid.enabled && sceneGrid.snap && !e.altKey
+                 ? snapTokenPosition(wX - 35, wY - 35, TOKEN_BASE_SIZE, sceneGrid)
+                 : { x: wX - 35, y: wY - 35 };
+             addTokenInstance(activeScene.id, { ...pos, imageId: json.imageId, imageSrc: json.imageSrc });
           } else if (json.type === 'character_drag' && activeScene) {
               const imageId = await importCharacterAsToken(json.characterId);
               if (imageId) addTokenInstance(activeScene.id, { x: wX - 35, y: wY - 35, imageId: imageId });
@@ -1133,7 +1206,6 @@ const Board = ({ showUI }) => {
 
   const openPinModal = (data = null, coords = null) => {
       setPinModal({ open: true, data: data, position: coords || { x: 0, y: 0 } });
-      setContextMenu(null);
   };
 
   const sceneLighting = useMemo(() => getLighting(displayScene), [displayScene?.lighting]);
@@ -1202,6 +1274,14 @@ const Board = ({ showUI }) => {
       }
   };
 
+  const selectedFogs = (displayScene?.fogOfWar || []).filter(f => selectedFogIds.has(f.id));
+  // Revela (esconde dos jogadores sem apagar) ou cobre de novo as áreas selecionadas.
+  function toggleRevealSelectedFog() {
+      if (!activeScene || !selectedFogs.length) return;
+      const reveal = !selectedFogs.every(f => f.revealed);
+      selectedFogs.forEach(f => updateFogArea(activeScene.id, f.id, { revealed: reveal }));
+  }
+
   if (!activeAdventureId || !activeAdventure) {
       return <MainMenu />;
   }
@@ -1229,12 +1309,13 @@ const Board = ({ showUI }) => {
         onAuxClick={handleAuxClick} 
     >
         <AudioController /> 
+        <DiceOverlay />
 
         {isGMWindow && <div className="absolute top-4 left-4 z-50 flex h-8 items-center gap-2 rounded-lg border border-glass-border bg-surface/95 px-3 text-[13px] text-text-secondary pointer-events-none select-none"><span className="h-1.5 w-1.5 rounded-full bg-accent" />{t('board.gmView')}</div>}
 
         <div className="absolute top-0 left-0 w-full h-full origin-top-left" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}>
             
-            <div className="absolute -top-[50000px] -left-[50000px] w-[100000px] h-[100000px] opacity-20 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle, #555 1px, transparent 1px)', backgroundSize: '70px 70px' }} />
+            {!sceneGrid.enabled && <div className="absolute -top-[50000px] -left-[50000px] w-[100000px] h-[100000px] opacity-20 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle, #555 1px, transparent 1px)', backgroundSize: '70px 70px' }} />}
             
             {showMapPreview && (
                 <div style={{ transform: `scale(${effectiveMapScale})`, transformOrigin: '0 0' }}>
@@ -1274,6 +1355,21 @@ const Board = ({ showUI }) => {
                 />
             )}
 
+            {sceneGrid.enabled && <SceneGrid grid={sceneGrid} rect={lightingMapRect} viewScale={view.scale} />}
+
+            {linePreview && (
+                <svg className="absolute left-0 top-0 overflow-visible pointer-events-none z-[6]" width="1" height="1">
+                    <line
+                        x1={linePreview.x0 * effectiveMapScale} y1={linePreview.y0 * effectiveMapScale}
+                        x2={linePreview.x1 * effectiveMapScale} y2={linePreview.y1 * effectiveMapScale}
+                        stroke={activeTool === 'eraser' ? 'rgba(255,255,255,0.5)' : (brushColor || '#ffffff')}
+                        strokeWidth={brushSize}
+                        strokeLinecap="round"
+                        strokeDasharray={activeTool === 'eraser' ? `${brushSize} ${brushSize}` : undefined}
+                    />
+                </svg>
+            )}
+
             {displayScene?.tokens.map(t => {
                 const isBeingDragged = interaction.mode === 'DRAGGING' && selectedIds.has(t.id);
                 return (
@@ -1288,7 +1384,7 @@ const Board = ({ showUI }) => {
                 );
             })}
             
-            {arePinsVisible && displayScene?.pins?.map(pin => (
+            {arePinsVisible && displayScene?.pins?.filter(pin => !pin.gmOnly || seesAsGM || (!isPlayer && !isGMWindowOpen)).map(pin => (
                 <Pin 
                     key={pin.id} 
                     data={pin} 
@@ -1314,8 +1410,21 @@ const Board = ({ showUI }) => {
                 />
             ))}
 
-            {fogDrawing.isDrawing && (
-                <div className="absolute pointer-events-none fog-area" style={{ left: Math.min(fogDrawing.startX, fogDrawing.currentX), top: Math.min(fogDrawing.startY, fogDrawing.currentY), width: Math.abs(fogDrawing.currentX - fogDrawing.startX), height: Math.abs(fogDrawing.currentY - fogDrawing.startY), backgroundColor: 'rgba(0, 0, 0, 0.7)', border: '2px dashed rgba(255, 255, 255, 0.3)', zIndex: 15 }} />
+            {fogDrawing.isDrawing && fogDrawing.points && (
+                <svg className="absolute left-0 top-0 overflow-visible pointer-events-none" width="1" height="1" style={{ zIndex: 15 }}>
+                    <polygon
+                        points={fogDrawing.points.map(([x, y]) => `${x},${y}`).join(' ')}
+                        fill="rgba(0, 0, 0, 0.6)"
+                        stroke={MODE_ACCENTS.fog}
+                        strokeWidth={2}
+                        strokeDasharray="6 4"
+                        vectorEffect="non-scaling-stroke"
+                        strokeLinejoin="round"
+                    />
+                </svg>
+            )}
+            {fogDrawing.isDrawing && !fogDrawing.points && (
+                <div className="absolute pointer-events-none fog-area" style={{ left: Math.min(fogDrawing.startX, fogDrawing.currentX), top: Math.min(fogDrawing.startY, fogDrawing.currentY), width: Math.abs(fogDrawing.currentX - fogDrawing.startX), height: Math.abs(fogDrawing.currentY - fogDrawing.startY), backgroundColor: 'rgba(0, 0, 0, 0.6)', border: `2px dashed ${MODE_ACCENTS.fog}`, zIndex: 15 }} />
             )}
             
             {lightingActive && (
@@ -1355,13 +1464,14 @@ const Board = ({ showUI }) => {
             )}
 
             {displayScene?.fogOfWar?.map(fog => (
-                <div key={fog.id} className={`fog-area absolute ${selectedFogIds.has(fog.id) ? 'ring-2 ring-yellow-400' : ''} ${activeTool === 'select' ? 'cursor-move' : 'cursor-default'}`}
-                    style={{
-                        left: fog.x, top: fog.y, width: fog.width, height: fog.height,
-                        backgroundColor: seesAsGM ? 'rgba(0, 0, 0, 0.5)' : 'rgba(0, 0, 0, 1)',
-                        pointerEvents: (seesAsGM && activeTool !== 'fogOfWar') ? 'none' : 'auto',
-                        zIndex: 15,
-                    }}
+                <FogArea
+                    key={fog.id}
+                    fog={fog}
+                    seesAsGM={seesAsGM}
+                    showRevealed={activeTool === 'fogOfWar' && !isPlayer}
+                    selected={selectedFogIds.has(fog.id)}
+                    interactive={!(seesAsGM && activeTool !== 'fogOfWar') && !(fog.revealed && activeTool !== 'fogOfWar')}
+                    movable={activeTool === 'select'}
                     onMouseDown={(e) => handleFogDown(e, fog.id)}
                 />
             ))}
@@ -1402,6 +1512,12 @@ const Board = ({ showUI }) => {
                 setAlertMessage={setAlertMessage}
                 clearAlert={clearAlert}
                 fogControls={activeTool === 'fogOfWar' && displayScene ? {
+                    shape: fogShape,
+                    setShape: setFogShape,
+                    selectedCount: selectedFogIds.size,
+                    selectionRevealed: selectedFogs.length > 0 && selectedFogs.every(f => f.revealed),
+                    onToggleReveal: toggleRevealSelectedFog,
+                    onDeleteSelected: () => { deleteMultipleFogAreas(displayScene.id, Array.from(selectedFogIds)); setSelectedFogIds(new Set()); },
                     count: (displayScene.fogOfWar || []).length,
                     onClearAll: () => {
                         deleteMultipleFogAreas(displayScene.id, (displayScene.fogOfWar || []).map(f => f.id));
@@ -1477,8 +1593,7 @@ const Board = ({ showUI }) => {
                     } : undefined}
                 />
             )}
-            {contextMenu && <ContextMenu x={contextMenu.x} y={contextMenu.y} onOptionClick={(opt) => { if (opt === 'add_pin') openPinModal(null, { x: contextMenu.worldX, y: contextMenu.worldY }); setContextMenu(null); }} onClose={() => setContextMenu(null)} />}
-            {pinModal.open && <PinModal initialData={pinModal.data} position={pinModal.position} onSave={handlePinSave} onClose={() => setPinModal({ open: false, data: null, position: { x: 0, y: 0 } })} />}
+            {pinModal.open && <PinModal initialData={pinModal.data} position={pinModal.position} onSave={handlePinSave} onDelete={(id) => { deleteMultiplePins(activeScene.id, [id]); setSelectedPinIds(new Set()); }} onClose={() => setPinModal({ open: false, data: null, position: { x: 0, y: 0 } })} />}
         </div>
 
     </div>

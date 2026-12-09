@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
 import { useTranslation } from '../../../i18n';
 import { useGame } from '../../../context/GameContext';
-import * as Icons from 'lucide-react';
+import { ArrowRight, EyeOff } from 'lucide-react';
+import { getPinIcon } from './pinIcons';
 
 const Pin = ({ data, viewScale, onMouseDown, onDoubleClick, isGM, isSelected, isGhost = false, interactive = true }) => {
-    const { setActiveScene } = useGame();
+    const { setActiveScene, activeAdventure } = useGame();
     const [isHovered, setIsHovered] = useState(false);
     const t = useTranslation();
 
-    const IconComponent = Icons[data.icon] || Icons.MapPin;
+    const linkedScene = data.linkedSceneId ? activeAdventure?.scenes?.find(s => s.id === data.linkedSceneId) : null;
     const inverseScale = Math.max(0.5, 1 / (viewScale || 1)); 
 
     let baseZ;
@@ -58,6 +59,7 @@ const Pin = ({ data, viewScale, onMouseDown, onDoubleClick, isGM, isSelected, is
                     cursor: isGhost ? 'default' : 'pointer',
                     zIndex: zIndex,
                     ...ghostStyles,
+                    ...(data.gmOnly && !isGM ? { opacity: 0.6 } : {}),
                     ...(interactive ? {} : { pointerEvents: 'none' })
                 }}
                 onMouseDown={(e) => { 
@@ -76,7 +78,7 @@ const Pin = ({ data, viewScale, onMouseDown, onDoubleClick, isGM, isSelected, is
             >
                 {/* tamanho do pin (p-1.5) */}
                 <div 
-                    className={`p-1.5 rounded-full shadow-lg border-2 transition-transform ${
+                    className={`relative p-1.5 rounded-full shadow-lg border-2 transition-transform ${
                         isSelected 
                         ? 'ring-2 ring-white' 
                         : ''
@@ -89,8 +91,19 @@ const Pin = ({ data, viewScale, onMouseDown, onDoubleClick, isGM, isSelected, is
                         backdropFilter: isGhost ? 'blur(2px)' : undefined
                     }}
                 >
-                    <IconComponent size={18} />
+                    {React.createElement(getPinIcon(data.icon), { size: 18 })}
+                    {data.gmOnly && !isGhost && (
+                        <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full border border-glass-border bg-raised text-text-secondary" title={t('pins.gmOnly')}>
+                            <EyeOff size={10} />
+                        </span>
+                    )}
                 </div>
+
+                {data.showLabel && data.title && !showTooltip && (
+                    <span className="pointer-events-none absolute top-full mt-1 max-w-[180px] truncate whitespace-nowrap rounded-md bg-black/70 px-2 py-0.5 text-xs text-text-main">
+                        {data.title}
+                    </span>
+                )}
 
                 {showTooltip && (
                     <div 
@@ -102,17 +115,18 @@ const Pin = ({ data, viewScale, onMouseDown, onDoubleClick, isGM, isSelected, is
                         }}
                     >
                         <div className="bg-raised border border-glass-border p-3 rounded-lg shadow-2xl text-left">
-                            <h4 className=" font-medium text-white text-sm border-b border-white/10 pb-1 mb-1">{data.title}</h4>
+                            <h4 className="text-sm font-medium text-text-main">{data.title}</h4>
                             {data.description && (
-                                <p className="text-xs text-text-muted mb-2 leading-relaxed">{data.description}</p>
+                                <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-text-secondary">{data.description}</p>
                             )}
                             
-                            {data.linkedSceneId && (
+                            {linkedScene && (
                                 <button 
                                     onClick={handleLinkClick}
-                                    className="w-full py-1.5 bg-white/10 text-text-main text-xs font-medium rounded-md hover:bg-white/15 transition-colors"
+                                    className="mt-1 flex w-full items-center justify-between gap-2 rounded-md bg-white/10 px-2 py-1.5 text-xs text-text-main transition-colors hover:bg-white/15"
                                 >
-                                    <Icons.ArrowRightCircle size={12} /> {t('pins.goToScene')}
+                                    <span className="truncate">{t('pins.goTo', { scene: linkedScene.name })}</span>
+                                    <ArrowRight size={12} className="shrink-0" />
                                 </button>
                             )}
                         </div>

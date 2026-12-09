@@ -1,8 +1,9 @@
 import React, { useState, useRef, useEffect, useCallback, memo } from 'react';
-import { WindowHeader, IconButton } from '../ui/controls';
+import { WindowHeader, IconButton, FieldLabel, Slider, Toggle, Swatches } from '../ui/controls';
+import { getGrid } from './grid';
 import { WINDOW_CLASS, WINDOW_TOP } from '../ui/styles';
 import { useGame } from '../../context/GameContext';
-import { Music, Settings, Image as ImageIcon, Users, ArrowLeft, Map, Plus, Trash2, X, ChevronDown, LogOut, Edit2, RotateCcw, Check, Search, Square, MousePointer, AlertTriangle, Folder, FolderPlus, CornerLeftUp, Copy, HelpCircle, Import, Speaker, Dices, MapPin, MapPinOff, File as FileIcon, PenTool, Eraser, Lightbulb, MousePointer2, CloudFog, Pencil, } from 'lucide-react';
+import { Music, Settings, Image as ImageIcon, ArrowLeft, Map, Plus, Trash2, X, ChevronDown, LogOut, Edit2, RotateCcw, Check, Search, Square, MousePointer, AlertTriangle, Folder, FolderPlus, CornerLeftUp, Copy, HelpCircle, Import, Speaker, Dices, MapPin, MapPinOff, File as FileIcon, PenTool, Eraser, Lightbulb, MousePointer2, CloudFog, Pencil, Hexagon, Grid3x3, Loader2 } from 'lucide-react';
 import { imageDB } from '../../context/db';
 import SoundboardWindow from '../Soundboard/SoundboardWindow';
 import HostControls from '../Network/HostControls';
@@ -448,7 +449,7 @@ const AssetDock = ({ isOpen, onClose }) => {
 
     return (
         <WindowWrapper containerRef={libraryRef} className={`absolute ${WINDOW_TOP} right-4 w-80 flex flex-col max-h-[60vh] z-40 ${WINDOW_CLASS}`}>
-            <WindowHeader icon={Users} title={t('library.title')} onClose={onClose} closeLabel={t('common.close')}>
+            <WindowHeader icon={Hexagon} title={t('library.title')} onClose={onClose} closeLabel={t('common.close')}>
                 <IconButton icon={FolderPlus} label={t('common.createFolder')} onClick={() => addFolder(t('common.folder'), currentFolderId)} />
             </WindowHeader>
 
@@ -840,39 +841,123 @@ const SceneSelector = ({ isOpen, onClose, currentFolderId, setCurrentFolderId })
     );
 };
 
+// Miniatura do mapa atual na janela de fundo.
+const MapPreview = ({ imageId, thumbnailId }) => {
+    const [src, setSrc] = useState(null);
+    useEffect(() => {
+        const id = thumbnailId || imageId;
+        if (!id) return;
+        let url = null, alive = true;
+        imageDB.getImage(id).then(blob => {
+            if (!alive || !blob) return;
+            url = URL.createObjectURL(blob);
+            setSrc(url);
+        });
+        return () => { alive = false; if (url) URL.revokeObjectURL(url); };
+    }, [imageId, thumbnailId]);
+    return (
+        <div className="aspect-video w-full overflow-hidden rounded-lg border border-glass-border bg-black/40">
+            {src && <img src={src} alt="" className="h-full w-full object-cover animate-in fade-in duration-300" />}
+        </div>
+    );
+};
+
+const GRID_COLORS = [
+    { hex: '#ffffff', label: 'colors.white' },
+    { hex: '#000000', label: 'colors.black' },
+    { hex: '#facc15', label: 'colors.yellow' },
+    { hex: '#38bdf8', label: 'colors.blue' },
+];
+
 const MapConfigModal = ({ isOpen, onClose }) => {
     const { activeScene, updateScene, updateSceneMap } = useGame();
     const mapInputRef = useRef(null);
     const t = useTranslation();
     const mapConfigRef = useRef(null);
-    const [localScale, setLocalScale] = useState(100);
+    const [uploading, setUploading] = useState(false);
 
-    useEffect(() => { if (activeScene?.mapScale) setLocalScale(Math.round(activeScene.mapScale * 100)); }, [activeScene?.id, isOpen]);
+    if (!isOpen || !activeScene) return null;
 
-    if (!isOpen) return null;
+    const hasMap = !!(activeScene.mapImageId || activeScene.mapImage);
+    const scale = Math.round((activeScene.mapScale || 1) * 100);
+    const grid = getGrid(activeScene);
+    const setGrid = (changes) => updateScene(activeScene.id, { grid: { ...grid, ...changes } });
 
-    const handleApplyScale = () => {
-        let val = parseInt(localScale); if (isNaN(val) || val < 10) val = 10; if (val > 1000) val = 1000; 
-        updateScene(activeScene.id, { mapScale: val / 100 }); setLocalScale(val); 
+    const pickImage = async (e) => {
+        const f = e.target.files[0];
+        e.target.value = '';
+        if (!f) return;
+        setUploading(true);
+        try { await updateSceneMap(activeScene.id, f); } finally { setUploading(false); }
     };
 
+    // Remove a imagem da cena (o desenho é feito sobre ela, então sai junto).
+    const removeImage = () => updateScene(activeScene.id, {
+        mapImageId: null, mapImage: null, mapThumbnailId: null, mapNaturalSize: null,
+        mapOriginalSize: null, mapResolutionScale: 1, mapScale: 1, drawingLayer: null
+    });
+
     return (
-        <WindowWrapper containerRef={mapConfigRef} className={`absolute ${WINDOW_TOP} right-4 w-80 flex flex-col z-50 ${WINDOW_CLASS}`}>
+        <WindowWrapper containerRef={mapConfigRef} className={`absolute ${WINDOW_TOP} right-4 w-80 flex max-h-[calc(100vh-140px)] flex-col z-50 ${WINDOW_CLASS}`}>
             <WindowHeader icon={ImageIcon} title={t('mapConfig.title')} onClose={onClose} closeLabel={t('common.close')} />
-            <div className="p-4 space-y-4">
-                <div onClick={() => mapInputRef.current?.click()} className="flex items-center justify-center gap-2 p-3 border border-dashed border-glass-border rounded hover:bg-white/5 cursor-pointer text-sm text-text-secondary hover:text-text-main transition-colors"><ImageIcon size={16}/> {activeScene?.mapImageId ? t('common.changeImage') : t('common.chooseImage')}</div>
-                <input ref={mapInputRef} type="file" className="hidden" accept="image/*" onChange={(e) => { const f = e.target.files[0]; if(f) updateSceneMap(activeScene.id, f); e.target.value = ''; }} />
-                {(activeScene?.mapImageId || activeScene?.mapImage) && (
-                    <div className="bg-black/20 p-3 rounded border border-white/5">
-                        <div className="flex justify-between items-center mb-2"><label className="text-xs text-text-muted font-medium">{t('mapConfig.scale')}</label><button onClick={() => { setLocalScale(100); updateScene(activeScene.id, { mapScale: 1 }); }} title={t('mapConfig.resetTitle')} className="text-[11px] flex items-center gap-1 text-neon-blue hover:text-white transition"><RotateCcw size={10} /> {t('mapConfig.reset')}</button></div>
-                        <div className="flex items-center gap-2"><div className="relative flex-1"><input type="number" className="w-full bg-black/50 border border-glass-border rounded-l p-2 text-white text-sm focus:border-white/30 outline-none pr-8 font-mono text-right [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" value={localScale} onChange={(e) => setLocalScale(e.target.value)} onKeyDown={(e) => { if(e.key === 'Enter') handleApplyScale(); }} placeholder="100"/><span className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted text-xs font-medium pointer-events-none">%</span></div><button onClick={handleApplyScale} className="bg-white text-black p-2 rounded-r font-medium hover:bg-white/90 transition flex items-center justify-center"><Check size={16} /></button></div>
-                    </div>
-                )}
-                {activeScene?.mapOriginalSize && (
-                    <p className="text-[11px] text-text-muted leading-snug">
-                        {t('mapConfig.optimizedNotice', { width: activeScene.mapOriginalSize.width, height: activeScene.mapOriginalSize.height })}
-                    </p>
-                )}
+            <input ref={mapInputRef} type="file" className="hidden" accept="image/*" onChange={pickImage} />
+            <div className="min-h-0 flex-1 overflow-y-auto scrollbar-thin">
+                <section className="space-y-3 p-4">
+                    {hasMap ? (
+                        <>
+                            <MapPreview key={activeScene.mapThumbnailId || activeScene.mapImageId} imageId={activeScene.mapImageId} thumbnailId={activeScene.mapThumbnailId} />
+                            <div className="flex gap-2">
+                                <button onClick={() => mapInputRef.current?.click()} disabled={uploading} className="flex h-8 flex-1 items-center justify-center gap-2 rounded-lg bg-white/5 text-[13px] text-text-main transition-colors hover:bg-white/10 disabled:opacity-50">
+                                    {uploading ? <Loader2 size={14} className="animate-spin" /> : <ImageIcon size={14} />}
+                                    {t('common.changeImage')}
+                                </button>
+                                <button onClick={removeImage} title={t('mapConfig.removeTip')} className="flex h-8 items-center justify-center gap-2 rounded-lg px-3 text-[13px] text-text-muted transition-colors hover:bg-red-500/15 hover:text-red-400">
+                                    <Trash2 size={14} />
+                                    {t('mapConfig.remove')}
+                                </button>
+                            </div>
+                        </>
+                    ) : (
+                        <button onClick={() => mapInputRef.current?.click()} disabled={uploading} className="flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-glass-border text-[13px] text-text-secondary transition-colors hover:border-white/20 hover:bg-white/5 hover:text-text-main disabled:opacity-50">
+                            {uploading ? <Loader2 size={20} className="animate-spin" /> : <ImageIcon size={20} />}
+                            {t('common.chooseImage')}
+                        </button>
+                    )}
+                    {hasMap && (
+                        <div>
+                            <FieldLabel value={`${scale}%`}>{t('mapConfig.scale')}</FieldLabel>
+                            <div className="flex items-center gap-2">
+                                <input type="range" min={10} max={400} step={5} value={scale} onChange={e => updateScene(activeScene.id, { mapScale: Number(e.target.value) / 100 })} className="flex-1" />
+                                <IconButton icon={RotateCcw} label={t('mapConfig.resetTitle')} onClick={() => updateScene(activeScene.id, { mapScale: 1 })} />
+                            </div>
+                        </div>
+                    )}
+                    {activeScene.mapOriginalSize && (
+                        <p className="text-[11px] leading-snug text-text-muted">
+                            {t('mapConfig.optimizedNotice', { width: activeScene.mapOriginalSize.width, height: activeScene.mapOriginalSize.height })}
+                        </p>
+                    )}
+                </section>
+
+                <section className="space-y-4 border-t border-glass-border p-4">
+                    <Toggle label={<span className="flex items-center gap-2 text-[13px] text-text-main"><Grid3x3 size={14} className="text-text-secondary" />{t('mapConfig.grid')}</span>} checked={grid.enabled} onChange={v => setGrid({ enabled: v })} />
+                    {grid.enabled && (
+                        <div className="space-y-4 animate-in fade-in duration-150">
+                            <Slider label={t('mapConfig.gridSize')} value={grid.size} display={`${grid.size} px`} min={20} max={300} onChange={v => setGrid({ size: v, offsetX: grid.offsetX % v, offsetY: grid.offsetY % v })} />
+                            <div className="grid grid-cols-2 gap-3">
+                                <Slider label={t('mapConfig.gridOffsetX')} value={grid.offsetX} display={grid.offsetX} min={0} max={grid.size - 1} onChange={v => setGrid({ offsetX: v })} />
+                                <Slider label={t('mapConfig.gridOffsetY')} value={grid.offsetY} display={grid.offsetY} min={0} max={grid.size - 1} onChange={v => setGrid({ offsetY: v })} />
+                            </div>
+                            <Slider label={t('mapConfig.gridOpacity')} value={Math.round(grid.opacity * 100)} display={`${Math.round(grid.opacity * 100)}%`} min={5} max={100} onChange={v => setGrid({ opacity: v / 100 })} />
+                            <div>
+                                <FieldLabel>{t('mapConfig.gridColor')}</FieldLabel>
+                                <Swatches colors={GRID_COLORS.map(c => ({ hex: c.hex, label: t(c.label) }))} value={grid.color} onChange={v => setGrid({ color: v })} customTitle={t('toolbar.customColor')} />
+                            </div>
+                            <Toggle label={t('mapConfig.gridSnap')} checked={grid.snap} onChange={v => setGrid({ snap: v })} />
+                            <p className="text-[11px] leading-snug text-text-muted">{t('mapConfig.gridSnapHint')}</p>
+                        </div>
+                    )}
+                </section>
             </div>
         </WindowWrapper>
     );
@@ -910,8 +995,12 @@ const HelpWindow = ({ isOpen, onClose }) => {
         { group: t('toolbar.modes.fog') },
         { key: t('help.keys.drag'), desc: t('help.fogCreate') },
         { key: t('help.keys.click'), desc: t('help.fogSelect') },
+        { key: "F", desc: t('help.fogShape') },
+        { key: "R", desc: t('help.fogReveal') },
         { group: t('toolbar.modes.draw') },
         { key: t('help.keys.drag'), desc: t('help.drawStroke') },
+        { key: "Shift + " + t('help.keys.drag'), desc: t('help.drawLine') },
+        { key: "[ / ]", desc: t('help.brushSize') },
         { group: t('toolbar.modes.lighting') },
         { key: "W", desc: t('help.lightWalls') },
         { key: "L / H", desc: t('help.lightAdd') },
@@ -947,6 +1036,7 @@ export const VTTLayout = ({ zoomValue, onZoomChange, activeTool, setActiveTool, 
       toggleAdventurePinVisibility,
       brushSize, setBrushSize,
       brushColor, setBrushColor,
+      updateSceneDrawing,
   } = useGame();
   const { isHost } = useNetwork();
   const seesAsGM = isGMWindow || isHost;
@@ -1132,7 +1222,7 @@ export const VTTLayout = ({ zoomValue, onZoomChange, activeTool, setActiveTool, 
                 <ToolbarDivider />
 
                 <ToolbarButton icon={ImageIcon} label={t('toolbar.background')} active={uiState.mapConfigOpen} onClick={(e) => toggle('mapConfigOpen', e)} />
-                <ToolbarButton icon={Users} label={t('toolbar.library')} active={uiState.libraryOpen} onClick={(e) => toggle('libraryOpen', e)} />
+                <ToolbarButton icon={Hexagon} label={t('toolbar.library')} active={uiState.libraryOpen} onClick={(e) => toggle('libraryOpen', e)} />
                 <ToolbarButton icon={Music} label={t('toolbar.soundboard')} active={uiState.soundboardOpen} onClick={(e) => toggle('soundboardOpen', e)} />
                 <ToolbarButton icon={Dices} label={t('toolbar.dice')} active={uiState.diceOpen} onClick={(e) => toggle('diceOpen', e)} />
 
@@ -1163,6 +1253,8 @@ export const VTTLayout = ({ zoomValue, onZoomChange, activeTool, setActiveTool, 
                               setBrushSize={setBrushSize}
                               setIsResizingBrush={setIsResizingBrush}
                               colors={BRUSH_COLORS}
+                              canClear={!!activeScene?.drawingLayer}
+                              onClear={() => activeScene && updateSceneDrawing(activeScene.id, null)}
                           />
                       </ContextBar>
                   </div>

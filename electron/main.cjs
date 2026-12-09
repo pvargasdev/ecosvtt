@@ -110,6 +110,34 @@ ipcMain.handle('delete-audio', async (event, id) => {
     return false;
 });
 
+// Lê só um trecho do arquivo (medição de loudness de trilhas longas sem carregar tudo).
+ipcMain.handle('get-audio-range', async (event, id, start, length) => {
+    let fd = null;
+    try {
+        const p = path.join(AUDIO_PATH, id);
+        if (!fs.existsSync(p)) return null;
+        const size = fs.statSync(p).size;
+        const from = Math.max(0, Math.min(start, size));
+        const len = Math.max(0, Math.min(length, size - from));
+        const buf = Buffer.alloc(len);
+        fd = fs.openSync(p, 'r');
+        fs.readSync(fd, buf, 0, len, from);
+        return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+    } catch (e) { return null; } finally { if (fd !== null) try { fs.closeSync(fd); } catch (e) {} }
+});
+
+// Guarda dados extras de um áudio na biblioteca (ex.: o ajuste de loudness medido).
+ipcMain.handle('update-audio-meta', async (event, id, patch) => {
+    try {
+        const lib = getAudioLibrary();
+        const item = lib.find(i => i.id === id);
+        if (!item) return false;
+        Object.assign(item, patch);
+        fs.writeFileSync(AUDIO_LIB_PATH, JSON.stringify(lib, null, 2));
+        return true;
+    } catch (e) { return false; }
+});
+
 ipcMain.handle('list-audio', async () => {
     return getAudioLibrary(); 
 });

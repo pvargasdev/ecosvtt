@@ -6,6 +6,8 @@
 // o de cada jogador. Se um dia quiser um servidor próprio, basta preencher
 // PEER_SERVER com { host, port, path, secure }.
 
+import { fogCoversRect } from '../fog/shapes';
+
 export const PROTOCOL_VERSION = 1;
 export const PEER_ID_PREFIX = 'ecosvtt-room-';
 export const PEER_SERVER = null;
@@ -54,11 +56,8 @@ export const musicSdpTransform = (sdp) => sdp.replace(
     }
 );
 
-// Retângulos de fog que cobrem totalmente um elemento escondem esse elemento do jogador.
-const isHiddenByFog = (rect, fogAreas) => fogAreas.some(f =>
-    rect.x >= f.x && rect.y >= f.y &&
-    rect.x + rect.w <= f.x + f.width && rect.y + rect.h <= f.y + f.height
-);
+// Áreas de fog que cobrem totalmente um elemento escondem esse elemento do jogador.
+const isHiddenByFog = (rect, fogAreas) => fogAreas.some(f => fogCoversRect(f, rect));
 
 export const TOKEN_BASE_SIZE = 70;
 
@@ -76,8 +75,8 @@ export const buildPlayerScene = (scene, drawingId) => {
     return {
         ...rest,
         tokens: (scene.tokens || []).filter(t => !isTokenHidden(t, fog)),
-        pins: (scene.pins || []).filter(p => !isHiddenByFog({ x: p.x, y: p.y, w: 0, h: 0 }, fog)),
-        fogOfWar: fog,
+        pins: (scene.pins || []).filter(p => !p.gmOnly && !isHiddenByFog({ x: p.x, y: p.y, w: 0, h: 0 }, fog)),
+        fogOfWar: fog.filter(f => !f.revealed),
         drawingId
     };
 };

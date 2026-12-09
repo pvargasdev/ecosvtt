@@ -325,6 +325,11 @@ const NetworkProvider = ({ children }) => {
         broadcastToPlayers({ type: 'view', ...view });
     }, [broadcastToPlayers]);
 
+    // Rolagem de dados do mestre: os jogadores veem os mesmos dados caindo nas telas deles.
+    const shareDiceRoll = useCallback((roll) => {
+        broadcastToPlayers({ type: 'dice', roll });
+    }, [broadcastToPlayers]);
+
     // Envia o estado da cena para os jogadores sempre que algo muda (com limite de frequência).
     const hostAdventure = mode === 'host' ? game.activeAdventure : null;
     const hostScene = mode === 'host' ? game.activeScene : null;
@@ -446,6 +451,9 @@ const NetworkProvider = ({ children }) => {
                 break;
             case 'view':
                 window.dispatchEvent(new CustomEvent('ecos-remote-view', { detail: msg }));
+                break;
+            case 'dice':
+                if (msg.roll && Array.isArray(msg.roll.dice)) window.dispatchEvent(new CustomEvent('ecos-dice-roll', { detail: msg.roll }));
                 break;
             case 'ping':
                 sendToHost({ type: 'pong' });
@@ -659,9 +667,9 @@ const NetworkProvider = ({ children }) => {
         mode, status, error, roomCode, players, audioStream, downloadStats, playerName, playerVolume, setPlayerVolume,
         isHost: mode === 'host', isPlayer, isOnline: mode === 'host' || mode === 'player',
         hasRemoteAdventure: !!remote,
-        chooseLocal, startHosting, stopHosting, joinRoom, leaveRoom, kickPlayer, shareView, backToStart
+        chooseLocal, startHosting, stopHosting, joinRoom, leaveRoom, kickPlayer, shareView, shareDiceRoll, backToStart
     }), [mode, status, error, roomCode, players, audioStream, downloadStats, playerName, playerVolume, setPlayerVolume, isPlayer, remote,
-        chooseLocal, startHosting, stopHosting, joinRoom, leaveRoom, kickPlayer, shareView, backToStart]);
+        chooseLocal, startHosting, stopHosting, joinRoom, leaveRoom, kickPlayer, shareView, shareDiceRoll, backToStart]);
 
     return (
         <NetworkContext.Provider value={networkValue}>

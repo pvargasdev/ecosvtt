@@ -3,12 +3,14 @@ import { useGame } from '../../context/GameContext';
 import { Music, Trash2, Plus, Loader2, Search, X, ArrowLeft, Link2Off, Folder, FolderPlus, CornerLeftUp, Check, Edit2 } from 'lucide-react';
 import { useTranslation } from '../../i18n';
 import AudioLibraryModal from './AudioLibraryModal';
+import { useLoudnessStatus } from '../../audio/useLoudnessStatus';
 
 const TrackItem = ({ track, isCurrent, isPlaying, isDeleting, onDeleteClick, onPlayClick, onCancelDelete, onConfirmDelete, playlistId, isMissing, onEnterFolder, onMove, onRename }) => {
     const [isDragOver, setIsDragOver] = useState(false);
     const [isRenaming, setIsRenaming] = useState(false);
     const [renameVal, setRenameVal] = useState(track.title);
     const t = useTranslation();
+    const loudness = useLoudnessStatus(track.type === 'folder' ? null : track.fileId);
     
     const isFolder = track.type === 'folder';
 
@@ -170,6 +172,11 @@ const TrackItem = ({ track, isCurrent, isPlaying, isDeleting, onDeleteClick, onP
                 <span className={`text-sm font-medium truncate leading-tight ${isCurrent && !isFolder ? 'text-accent' : 'text-text-secondary group-hover:text-white'} ${isFolder ? 'font-medium text-white' : ''}`}>
                     {track.title}
                 </span>
+                {loudness === 'pending' && (
+                    <span className="mt-0.5 flex items-center gap-1 text-[11px] leading-tight text-text-muted" title={t('soundboard.levelingTip')}>
+                        <Loader2 size={10} className="animate-spin" /> {t('soundboard.leveling')}
+                    </span>
+                )}
             </div>
 
             {!isFolder && (

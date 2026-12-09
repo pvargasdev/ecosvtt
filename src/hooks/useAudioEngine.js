@@ -3,15 +3,24 @@ import { Howl, Howler } from 'howler';
 import { useGame } from '../context/GameContext';
 import { audioDB } from '../context/audioDb'; 
 import { audioTap } from '../network/audioTap';
+import { useNetwork } from '../network';
+import { ensureMixer, normalizedVolume } from '../audio/mixer';
+import { loudnessQueue } from '../audio/loudnessQueue';
+
+// Volume de uma trilha já com o ajuste de loudness medido para o arquivo.
+const musicVolume = (track) => normalizedVolume(track.volume ?? 1, loudnessQueue.gainDb(track.fileId));
 
 export const useAudioEngine = () => {
     const { soundboard, isGMWindow } = useGame();
+    const { isPlayer } = useNetwork();
     
     const currentMusicRef = useRef(null);
     const oldMusicRef = useRef(null); 
     const currentBlobUrl = useRef(null);
     
     const activeSfxInstances = useRef({});
+    const soundboardRef = useRef(soundboard);
+    useEffect(() => { soundboardRef.current = soundboard; }, [soundboard]);
 
     useEffect(() => {
         if (isGMWindow) {
@@ -22,6 +31,20 @@ export const useAudioEngine = () => {
             Howler.volume(vol); 
         }
     }, [isGMWindow, soundboard?.masterVolume?.music]);
+
+    // Nivelamento de volume: a janela principal mede o que falta; as outras só leem.
+    useEffect(() => {
+        if (isPlayer) return;
+        if (isGMWindow) loudnessQueue.load(); else loudnessQueue.start();
+    }, [isGMWindow, isPlayer]);
+
+    // Se a medição da trilha atual terminar com ela tocando, o volume desliza até o novo valor.
+    useEffect(() => loudnessQueue.subscribe((id) => {
+        const howl = currentMusicRef.current;
+        const track = soundboardRef.current?.activeTrack;
+        if (!howl || !track || howl._fileId !== id || track.fileId !== id || !howl.playing()) return;
+        howl.fade(howl.volume(), musicVolume(track), 2000);
+    }), []);
 
     useEffect(() => {
         return () => {
@@ -53,12 +76,13 @@ export const useAudioEngine = () => {
             }
             if (currentMusicRef.current && track.fileId === currentMusicRef.current._fileId) {
                 if (track.isPlaying && !currentMusicRef.current.playing()) {
+                    ensureMixer();
                     currentMusicRef.current.play();
-                    currentMusicRef.current.fade(0, track.volume || 1, 1000);
+                    currentMusicRef.current.fade(0, musicVolume(track), 1000);
                 } else if (!track.isPlaying && currentMusicRef.current.playing()) {
                     currentMusicRef.current.pause();
                 }
-                if (track.volume !== undefined) currentMusicRef.current.volume(track.volume);
+                if (track.volume !== undefined) currentMusicRef.current.volume(musicVolume(track));
                 return;
             }
             if (currentMusicRef.current) {
@@ -72,10 +96,11 @@ export const useAudioEngine = () => {
                 if (currentBlobUrl.current) URL.revokeObjectURL(currentBlobUrl.current);
                 const url = URL.createObjectURL(blob);
                 currentBlobUrl.current = url;
+                ensureMixer();
                 const newHowl = new Howl({ src: [url], html5: true, loop: true, volume: 0 });
                 newHowl._fileId = track.fileId;
                 audioTap.setCurrentMusic(newHowl);
-                if (track.isPlaying) { newHowl.play(); newHowl.fade(0, track.volume || 1, fadeTime); }
+                if (track.isPlaying) { newHowl.play(); newHowl.fade(0, musicVolume(track), fadeTime); }
                 currentMusicRef.current = newHowl;
             } catch (e) { console.error("Erro música:", e); }
         };
@@ -105,7 +130,8 @@ export const useAudioEngine = () => {
         }
 
         const masterSfx = soundboard?.masterVolume?.sfx ?? 1.0;
-        const finalVol = (sfxItem.volume || 1) * masterSfx;
+        const finalVol = normalizedVolume((sfxItem.volume || 1) * masterSfx, loudnessQueue.gainDb(sfxItem.fileId));
+        ensureMixer();
         
         try {
             const blob = await audioDB.getAudio(sfxItem.fileId);

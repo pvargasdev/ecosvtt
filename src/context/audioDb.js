@@ -30,7 +30,36 @@ const blobToArrayBuffer = (blob) => {
     });
 };
 
+// Avisa (ex.: a fila de medição de loudness) que um áudio novo foi salvo.
+const notifySaved = (id, category) => window.dispatchEvent(new CustomEvent('ecos-audio-saved', { detail: { id, category } }));
+
 export const audioDB = {
+    // Trecho [start, start + length) do arquivo, sem carregar o resto (Electron lê do disco).
+    getAudioRange: async (id, start, length) => {
+        if (window.electron?.getAudioRange) {
+            const buf = await window.electron.getAudioRange(id, start, length);
+            return buf ? new Blob([buf]) : null;
+        }
+        const blob = await audioDB.getAudio(id);
+        return blob ? blob.slice(start, start + length) : null;
+    },
+
+    updateAudioMeta: async (id, patch) => {
+        if (window.electron?.updateAudioMeta) return window.electron.updateAudioMeta(id, patch);
+        try {
+            const db = await openDB();
+            return await new Promise((resolve) => {
+                const store = db.transaction([STORE_NAME], 'readwrite').objectStore(STORE_NAME);
+                const req = store.get(id);
+                req.onsuccess = () => {
+                    if (!req.result) { resolve(false); return; }
+                    store.put({ ...req.result, ...patch }).onsuccess = () => resolve(true);
+                };
+                req.onerror = () => resolve(false);
+            });
+        } catch { return false; }
+    },
+
     saveAudio: async (fileOrBlob, category = 'music', forcedId = null) => {
         const id = forcedId || crypto.randomUUID();
         const fileName = fileOrBlob.name || translate('audioLibrary.untitledAudio');
@@ -41,6 +70,7 @@ export const audioDB = {
             try {
                 const buffer = await blobToArrayBuffer(fileOrBlob);
                 await window.electron.saveAudio(id, buffer, fileName, category); 
+                notifySaved(id, category);
                 return id;
             } catch (e) {
                 console.warn("Falha no Electron, tentando Web...", e);
@@ -64,7 +94,7 @@ export const audioDB = {
                 };
                 
                 const request = store.put(record);
-                request.onsuccess = () => resolve(id);
+                request.onsuccess = () => { notifySaved(id, category); resolve(id); };
                 request.onerror = (e) => reject('Erro ao salvar áudio Web');
             });
         } catch (e) {
@@ -92,7 +122,8 @@ export const audioDB = {
                         name: item.name || translate('common.untitled'),
                         date: item.date,
                         size: item.size,
-                        category: item.category || 'music'
+                        category: item.category || 'music',
+                        loudness: item.loudness
                     })).sort((a, b) => b.date - a.date);
                     resolve(metadata);
                 };

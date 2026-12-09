@@ -1,31 +1,43 @@
 import React from 'react';
-import { Eraser } from 'lucide-react';
+import { Eraser, Square, Lasso, Eye, EyeOff, Trash2 } from 'lucide-react';
 import { useTranslation } from '../../../i18n';
-import { TipButton } from './ToolbarParts';
+import { SegmentedControl, ToolbarDivider, ActionButton } from './ToolbarParts';
+import { MODE_ACCENTS } from './theme';
 
-const ActionButton = ({ icon, label, tip, onClick, disabled }) => {
-    const Icon = icon;
-    return (
-        <TipButton
-            onClick={onClick}
-            disabled={disabled}
-            tip={tip}
-            className="flex h-8 items-center gap-2 rounded-lg px-2 text-[13px] text-text-secondary transition-colors hover:bg-white/5 hover:text-text-main disabled:pointer-events-none disabled:opacity-40"
-        >
-            <Icon size={16} />
-            {label}
-        </TipButton>
-    );
-};
-
-// Barra contextual do modo de névoa: ações sobre a névoa da cena inteira
-// (podem ser desfeitas com Ctrl+Z).
-const FogToolbar = ({ count, onClearAll }) => {
+// Barra contextual do modo de névoa: forma da área nova, ações sobre as áreas
+// selecionadas e sobre a névoa da cena inteira (tudo pode ser desfeito com Ctrl+Z).
+const FogToolbar = ({ shape, setShape, selectedCount, selectionRevealed, onToggleReveal, onDeleteSelected, count, onClearAll }) => {
     const t = useTranslation();
     return (
         <div className="flex items-center gap-1">
-            <ActionButton icon={Eraser} label={t('fog.clearAll')} tip={t('fog.clearAllTip')} onClick={onClearAll} disabled={!count} />
-            <span className="px-2 font-mono text-xs tabular-nums text-text-muted">{t('fog.count', { count })}</span>
+            <SegmentedControl
+                value={shape}
+                onChange={setShape}
+                showAllLabels
+                items={[
+                    { id: 'rect', icon: Square, label: t('fog.shapeRect'), hint: t('fog.shapeRectTip'), shortcut: 'F', accent: MODE_ACCENTS.fog },
+                    { id: 'free', icon: Lasso, label: t('fog.shapeFree'), hint: t('fog.shapeFreeTip'), shortcut: 'F', accent: MODE_ACCENTS.fog }
+                ]}
+            />
+            <ToolbarDivider />
+            {selectedCount > 0 ? (
+                <>
+                    <span className="px-2 text-[13px] text-text-secondary">{t('fog.selected', { count: selectedCount })}</span>
+                    <ActionButton
+                        icon={selectionRevealed ? EyeOff : Eye}
+                        label={selectionRevealed ? t('fog.cover') : t('fog.reveal')}
+                        tip={selectionRevealed ? t('fog.coverTip') : t('fog.revealTip')}
+                        shortcut="R"
+                        onClick={onToggleReveal}
+                    />
+                    <ActionButton icon={Trash2} label={t('common.delete')} shortcut="Delete" onClick={onDeleteSelected} danger />
+                </>
+            ) : (
+                <>
+                    <ActionButton icon={Eraser} label={t('fog.clearAll')} tip={t('fog.clearAllTip')} onClick={onClearAll} disabled={!count} danger />
+                    <span className="px-2 font-mono text-xs tabular-nums text-text-muted">{t('fog.count', { count })}</span>
+                </>
+            )}
         </div>
     );
 };
