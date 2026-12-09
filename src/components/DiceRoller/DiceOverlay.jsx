@@ -232,24 +232,7 @@ const DiceOverlay = () => {
                         onMouseUp={(e) => e.stopPropagation()}
                         onDoubleClick={(e) => e.stopPropagation()}
                     >
-                        <div className="flex max-w-[50vw] flex-wrap items-center gap-1">
-                            {result.dice.map((d, i) => {
-                                const sides = parseInt(d.type.slice(1), 10);
-                                const tone = d.value === sides ? 'text-accent' : d.value === 1 ? 'text-red-400' : 'text-text-main';
-                                return (
-                                    <span key={i} className="flex h-7 min-w-7 items-center justify-center gap-1 rounded-md bg-white/5 px-2 font-mono text-sm tabular-nums" title={d.type}>
-                                        <span className="text-[11px] text-text-muted">{d.type}</span>
-                                        <span className={tone}>{d.value}</span>
-                                    </span>
-                                );
-                            })}
-                            {!!result.modifier && (
-                                <span className="px-1 font-mono text-sm tabular-nums text-text-secondary">
-                                    {result.modifier > 0 ? `+${result.modifier}` : `−${Math.abs(result.modifier)}`}
-                                </span>
-                            )}
-                        </div>
-                        <div className="flex items-baseline gap-2 border-l border-glass-border pl-4">
+                        <div className="flex items-baseline gap-2">
                             <span className="text-xs text-text-muted">{t('dice.total')}</span>
                             <span className="font-mono text-2xl font-medium tabular-nums text-text-main">{result.total}</span>
                         </div>
