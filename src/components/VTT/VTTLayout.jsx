@@ -3,7 +3,7 @@ import { WindowHeader, IconButton, FieldLabel, Slider, Toggle, Swatches } from '
 import { getGrid } from './grid';
 import { WINDOW_CLASS, WINDOW_TOP } from '../ui/styles';
 import { useGame } from '../../context/GameContext';
-import { Music, Settings, Image as ImageIcon, ArrowLeft, Map, Plus, Trash2, X, ChevronDown, LogOut, Edit2, RotateCcw, Check, Search, Square, MousePointer, AlertTriangle, Folder, FolderPlus, CornerLeftUp, Copy, HelpCircle, Import, Speaker, Dices, MapPin, MapPinOff, File as FileIcon, PenTool, Eraser, Lightbulb, MousePointer2, CloudFog, Pencil, Hexagon, Grid3x3, Loader2 } from 'lucide-react';
+import { Music, Settings, Image as ImageIcon, ArrowLeft, Map, Plus, Trash2, X, ChevronDown, LogOut, Edit2, RotateCcw, Check, Search, Square, MousePointer, AlertTriangle, Folder, FolderPlus, CornerLeftUp, Copy, HelpCircle, Import, Speaker, Dices, MapPin, MapPinOff, File as FileIcon, PenTool, Eraser, Lightbulb, MousePointer2, CloudFog, Pencil, Hexagon, Grid3x3, Loader2, Minus } from 'lucide-react';
 import { imageDB } from '../../context/db';
 import SoundboardWindow from '../Soundboard/SoundboardWindow';
 import HostControls from '../Network/HostControls';
@@ -375,10 +375,11 @@ const InternalAlert = ({ message, clearAlert }) => {
 
 const AssetDock = ({ isOpen, onClose }) => {
     const { 
-        activeAdventure, 
+        activeAdventure, activeScene, resizeAllTokens,
         addTokenToLibrary, removeTokenFromLibrary, 
         addFolder, moveLibraryItem, renameLibraryItem 
     } = useGame();
+    const tokenScale = activeScene?.tokenScale || 1;
     
     const [currentFolderId, setCurrentFolderId] = useState(null);
     const [isBreadcrumbActive, setIsBreadcrumbActive] = useState(false);
@@ -508,6 +509,17 @@ const AssetDock = ({ isOpen, onClose }) => {
                     ))}
                 </div>
             </div>
+
+            {activeScene && (
+                <div className="shrink-0 border-t border-glass-border px-3 py-2.5 flex items-center gap-3" title={t('library.tokenSizeTip')}>
+                    <span className="text-[12px] text-text-secondary flex-1 min-w-0 truncate">{t('library.tokenSize')}</span>
+                    <div className="flex items-center gap-1">
+                        <IconButton icon={Minus} label={t('library.tokenSmaller')} disabled={tokenScale <= 0.1} onClick={() => resizeAllTokens(activeScene.id, -0.1)} />
+                        <span className="w-11 text-center font-mono text-[12px] text-white tabular-nums">{Math.round(tokenScale * 100)}%</span>
+                        <IconButton icon={Plus} label={t('library.tokenBigger')} disabled={tokenScale >= 5} onClick={() => resizeAllTokens(activeScene.id, 0.1)} />
+                    </div>
+                </div>
+            )}
         </WindowWrapper>
     );
 };

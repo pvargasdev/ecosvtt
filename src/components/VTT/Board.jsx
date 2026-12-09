@@ -1176,14 +1176,17 @@ const Board = ({ showUI }) => {
           const rect = containerRef.current.getBoundingClientRect();
           const wX = (e.clientX - rect.left - view.x) / view.scale;
           const wY = (e.clientY - rect.top - view.y) / view.scale;
+          // Tokens novos nascem no tamanho base da cena (definido na janela de tokens).
+          const scale = activeScene?.tokenScale || 1;
+          const half = (TOKEN_BASE_SIZE * scale) / 2;
           if (json.type === 'library_token' && activeScene) {
              const pos = sceneGrid.enabled && sceneGrid.snap && !e.altKey
-                 ? snapTokenPosition(wX - 35, wY - 35, TOKEN_BASE_SIZE, sceneGrid)
-                 : { x: wX - 35, y: wY - 35 };
-             addTokenInstance(activeScene.id, { ...pos, imageId: json.imageId, imageSrc: json.imageSrc });
+                 ? snapTokenPosition(wX - half, wY - half, TOKEN_BASE_SIZE * scale, sceneGrid)
+                 : { x: wX - half, y: wY - half };
+             addTokenInstance(activeScene.id, { ...pos, scale, imageId: json.imageId, imageSrc: json.imageSrc });
           } else if (json.type === 'character_drag' && activeScene) {
               const imageId = await importCharacterAsToken(json.characterId);
-              if (imageId) addTokenInstance(activeScene.id, { x: wX - 35, y: wY - 35, imageId: imageId });
+              if (imageId) addTokenInstance(activeScene.id, { x: wX - half, y: wY - half, scale, imageId: imageId });
           }
       } catch(e){ console.error("Drop Error:", e); }
   };

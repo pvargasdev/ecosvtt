@@ -98,14 +98,15 @@ export const Segmented = ({ items, value, onChange }) => (
 );
 
 // Botão só de ícone (ações no cabeçalho das janelas).
-export const IconButton = ({ icon, label, onClick, danger, active, className = '' }) => {
+export const IconButton = ({ icon, label, onClick, danger, active, disabled, className = '' }) => {
     const Icon = icon;
     return (
         <button
             onClick={onClick}
+            disabled={disabled}
             title={label}
             aria-label={label}
-            className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors ${active ? 'bg-white/10 text-text-main' : danger ? 'text-text-muted hover:bg-red-500/15 hover:text-red-400' : 'text-text-muted hover:bg-white/10 hover:text-text-main'} ${className}`}
+            className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors disabled:pointer-events-none disabled:opacity-30 ${active ? 'bg-white/10 text-text-main' : danger ? 'text-text-muted hover:bg-red-500/15 hover:text-red-400' : 'text-text-muted hover:bg-white/10 hover:text-text-main'} ${className}`}
         >
             <Icon size={16} />
         </button>

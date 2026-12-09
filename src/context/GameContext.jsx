@@ -1221,6 +1221,21 @@ export const GameProvider = ({ children }) => {
       setAdventures(prev => prev.map(adv => adv.id !== internalActiveAdventureId ? adv : { ...adv, scenes: adv.scenes.map(s => s.id === sceneId ? { ...s, ...updates } : s) })); 
   }, [internalActiveAdventureId]);
 
+  // Tamanho base dos tokens da cena: muda todos os tokens de uma vez (igual a selecionar
+  // tudo e apertar + / -) e vira o tamanho inicial dos tokens novos.
+  const resizeAllTokens = useCallback((sceneId, delta) => {
+      if (!internalActiveAdventureId) return;
+      const step = (v) => Math.min(5, Math.max(0.1, Math.round(((v || 1) + delta) * 10) / 10));
+      setAdventures(prev => prev.map(adv => adv.id !== internalActiveAdventureId ? adv : {
+          ...adv,
+          scenes: adv.scenes.map(s => s.id !== sceneId ? s : {
+              ...s,
+              tokenScale: step(s.tokenScale),
+              tokens: (s.tokens || []).map(t => ({ ...t, scale: step(t.scale) })),
+          }),
+      }));
+  }, [internalActiveAdventureId]);
+
   const setActiveScene = useCallback((sceneId) => { 
       if (!internalActiveAdventureId) return; 
       setAdventures(prev => prev.map(adv => adv.id !== internalActiveAdventureId ? adv : { ...adv, activeSceneId: sceneId })); 
@@ -1500,7 +1515,7 @@ export const GameProvider = ({ children }) => {
     loadAdventureEntry, refreshLibrary, openAdventureFile, openAdventurePath, relocateAdventure, showAdventureInFolder,
     soundboard, updateSoundboard, addPlaylist, addTrackToPlaylist, removeTrack, reorderPlaylist, playTrack, stopTrack, setMusicVolume, addTrackFolder, moveTrackItem,
     addSfx, removeSfx, updateSfx, reorderSfx, setSfxMasterVolume, triggerSfxRemote, broadcastDiceRoll,
-    addScene, duplicateScene, updateScene, updateSceneMap, setActiveScene, deleteScene,
+    addScene, duplicateScene, updateScene, resizeAllTokens, updateSceneMap, setActiveScene, deleteScene,
     activeTool, setActiveTool, addFogArea, updateFogArea, deleteFogArea, deleteMultipleFogAreas,
     addTokenToLibrary, removeTokenFromLibrary, addTokenInstance, updateTokenInstance, deleteTokenInstance, deleteMultipleTokenInstances, importCharacterAsToken,
     addFolder, moveLibraryItem, renameLibraryItem, deleteLibraryItem, 

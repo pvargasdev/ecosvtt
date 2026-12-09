@@ -57,6 +57,10 @@ editAdventure.subtitle,Personalize os detalhes da sua aventura.,Customize your a
 editAdventure.nameLabel,Nome da aventura,Adventure name
 common.confirmation,Confirmação,Confirmation
 library.title,Biblioteca de tokens,Token library
+library.tokenSize,Tamanho dos tokens,Token size
+library.tokenSizeTip,Muda todos os tokens da cena de uma vez; tokens novos já entram nesse tamanho,Resizes every token in the scene at once; new tokens start at this size
+library.tokenSmaller,Diminuir todos os tokens,Shrink all tokens
+library.tokenBigger,Aumentar todos os tokens,Enlarge all tokens
 scenes.title,Cenas e mapas,Scenes and maps
 scenes.newScene,Nova cena,New scene
 scenes.createScene,Criar cena,Create scene
