@@ -1,16 +1,23 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { toForcedNotation } from '../../dice/roll';
 import { useTranslation } from '../../i18n';
 
-// Camada de dados 3D sobre a tela inteira, presente em todas as telas (janela
-// principal, janela do mestre e jogadores online). Recebe a rolagem já sorteada e
-// joga os dados com física, forçados a parar nos valores sorteados, então todas as
-// telas mostram o mesmo resultado. O tamanho dos dados acompanha o tamanho da tela.
+// Camada de dados 3D, presente em todas as telas (janela principal, janela do mestre e
+// jogadores online). Recebe a rolagem já sorteada e joga os dados com física, forçados a
+// parar nos valores sorteados, então todas as telas mostram o mesmo resultado.
+//
+// Camadas: os dados ficam acima do mapa (tokens, névoa, luz, desenho) e abaixo da
+// interface: barra superior, janelas e caixas de diálogo continuam por cima e legíveis.
+//
+// Rolagens seguidas entram numa fila: cada uma rola, mostra o resultado e sai antes da
+// próxima. Com outra esperando, o resultado fica menos tempo na tela.
 //
 // A biblioteca (three.js + cannon-es) só é carregada na primeira rolagem.
 
 const STAGE_ID = 'ecos-dice-stage';
-const SHOW_MS = 5000;
+const SHOW_MS = 5000;      // tempo do resultado na tela
+const SHOW_QUEUED_MS = 1600; // tempo mínimo quando há outra rolagem na fila
+const MAX_QUEUE = 4;      // rolagens esperando; as mais antigas além disso são descartadas
 const EXIT_MS = 380;      // duração da saída de cada dado
 const EXIT_STAGGER = 55;  // atraso entre um dado e o próximo
 
@@ -44,17 +51,20 @@ const diceScale = () => Math.round(Math.max(50, Math.min(120, Math.min(window.in
 
 const DiceOverlay = () => {
     const t = useTranslation();
-    const boxRef = useRef(null);
-    const currentRef = useRef(null);
-    const hideTimerRef = useRef(null);
     const [active, setActive] = useState(false);
     const [result, setResult] = useState(null);
     const [leaving, setLeaving] = useState(false);
 
     useEffect(() => {
+        let alive = true;
+        let boxPromise = null;
+        const queue = [];
+        let busy = false;
+        let wake = null; // acorda a espera do resultado quando chega outra rolagem
+
         const getBox = () => {
-            if (!boxRef.current) {
-                boxRef.current = (async () => {
+            if (!boxPromise) {
+                boxPromise = (async () => {
                     const { default: DiceBox } = await import('@3d-dice/dice-box-threejs');
                     const box = new DiceBox(`#${STAGE_ID}`, {
                         assetPath: './dice/',
@@ -77,57 +87,94 @@ const DiceOverlay = () => {
                     });
                     await box.initialize();
                     return box;
-                })().catch((e) => { boxRef.current = null; throw e; });
+                })().catch((e) => { boxPromise = null; throw e; });
             }
-            return boxRef.current;
+            return boxPromise;
         };
 
-        const onRoll = async (e) => {
-            const roll = e.detail;
-            if (!roll?.dice?.length) return;
-            currentRef.current = roll.id;
-            clearTimeout(hideTimerRef.current);
-            setResult(null);
-            setLeaving(false);
-            setActive(true);
-            try {
-                const box = await getBox();
-                if (currentRef.current !== roll.id) return;
-                await box.roll(toForcedNotation(roll));
-            } catch (err) {
-                console.warn('Dados 3D indisponíveis:', err);
+        const sleep = (ms) => new Promise((resolve) => {
+            const done = () => { clearTimeout(timer); wake = null; resolve(); };
+            const timer = setTimeout(done, ms);
+            wake = done;
+        });
+
+        // Mostra o resultado por SHOW_MS, ou só SHOW_QUEUED_MS se outra rolagem chegar.
+        const holdResult = async () => {
+            const shownAt = performance.now();
+            for (;;) {
+                const target = queue.length ? SHOW_QUEUED_MS : SHOW_MS;
+                const left = target - (performance.now() - shownAt);
+                if (left <= 0 || !alive) return;
+                await sleep(left);
             }
-            if (currentRef.current !== roll.id) return;
-            setResult(roll);
-            window.dispatchEvent(new CustomEvent('ecos-dice-settled', { detail: { id: roll.id } }));
-            hideTimerRef.current = setTimeout(async () => {
-                if (currentRef.current !== roll.id) return;
-                setLeaving(true);
-                try { await animateOut(await getBox()); } catch { /* nada para limpar */ }
-                if (currentRef.current !== roll.id) return;
-                setActive(false);
+        };
+
+        const run = async () => {
+            busy = true;
+            setActive(true);
+            while (queue.length && alive) {
+                const roll = queue.shift();
                 setResult(null);
                 setLeaving(false);
-            }, SHOW_MS);
+                let box = null;
+                try {
+                    box = await getBox();
+                    if (!alive) return;
+                    await box.roll(toForcedNotation(roll));
+                } catch (err) {
+                    console.warn('Dados 3D indisponíveis:', err);
+                }
+                if (!alive) return;
+                setResult(roll);
+                window.dispatchEvent(new CustomEvent('ecos-dice-settled', { detail: { id: roll.id } }));
+                await holdResult();
+                if (!alive) return;
+                setLeaving(true);
+                if (box) { try { await animateOut(box); } catch { /* nada para limpar */ } }
+                if (!alive) return;
+                setResult(null);
+                setLeaving(false);
+            }
+            setActive(false);
+            busy = false;
+        };
+
+        const onRoll = (e) => {
+            const roll = e.detail;
+            if (!roll?.dice?.length) return;
+            queue.push(roll);
+            if (queue.length > MAX_QUEUE) queue.splice(0, queue.length - MAX_QUEUE);
+            wake?.();
+            if (!busy) run();
         };
 
         window.addEventListener('ecos-dice-roll', onRoll);
         return () => {
+            alive = false;
+            wake?.();
             window.removeEventListener('ecos-dice-roll', onRoll);
-            clearTimeout(hideTimerRef.current);
+            // Libera o contexto WebGL ao sair do tabuleiro (senão eles se acumulam).
+            boxPromise?.then((box) => {
+                box.running = false;
+                box.setDimensions = () => {}; // o ouvinte de resize da biblioteca não sai da janela
+                box.renderer.dispose();
+                box.renderer.forceContextLoss?.();
+                box.renderer.domElement.remove();
+            }).catch(() => {});
         };
     }, []);
 
     return (
         <div
-            className={`pointer-events-none fixed inset-0 z-[85] transition-opacity duration-200 ${active ? 'opacity-100' : 'opacity-0'}`}
+            className={`pointer-events-none absolute inset-0 z-[45] transition-opacity duration-200 ${active ? 'opacity-100' : 'opacity-0'}`}
             aria-hidden={!result}
         >
             {/* Área de lançamento no centro da tela: as paredes invisíveis da física ficam
-                nas bordas dela, então os dados sempre param perto do centro. */}
-            <div id={STAGE_ID} className="absolute left-1/2 top-1/2 h-[min(64vh,620px)] w-[min(64vw,920px)] -translate-x-1/2 -translate-y-1/2" />
+                nas bordas dela. Fica abaixo da barra superior, longe das janelas laterais
+                e acima do cartão de resultado e dos avisos do rodapé. */}
+            <div id={STAGE_ID} className="absolute left-1/2 top-[14vh] bottom-[max(25vh,200px)] w-[min(52vw,800px)] -translate-x-1/2" />
             {result && (
-                <div className={`absolute inset-x-0 bottom-20 flex justify-center transition duration-300 ease-in ${leaving ? 'translate-y-3 opacity-0' : 'animate-in fade-in slide-in-from-bottom-2 duration-200'}`} role="status">
+                <div className={`absolute inset-x-0 bottom-32 flex justify-center transition duration-300 ease-in ${leaving ? 'translate-y-3 opacity-0' : 'animate-in fade-in slide-in-from-bottom-2 duration-200'}`} role="status">
                     <div className="flex items-center gap-4 rounded-xl border border-glass-border bg-surface/95 px-4 py-3 shadow-2xl backdrop-blur-sm">
                         <div className="flex max-w-[50vw] flex-wrap items-center gap-1">
                             {result.dice.map((d, i) => {
