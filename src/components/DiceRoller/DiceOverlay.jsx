@@ -25,6 +25,25 @@ const MAX_QUEUE = 4;      // rolagens esperando; as mais antigas além disso sã
 const EXIT_MS = 380;      // duração da saída de cada dado
 const EXIT_STAGGER = 55;  // atraso entre um dado e o próximo
 
+// As paredes invisíveis da física ocupam só o centro da tela (fração da largura e da
+// altura), mas o desenho ocupa a tela toda: um dado que voa alto ou passa da parede
+// continua visível em vez de aparecer cortado na borda do desenho.
+const ARENA_X = 0.55;
+const ARENA_Y = 0.5;
+
+// Na biblioteca, containerWidth/Height definem as paredes e de onde os dados são
+// lançados; a câmera é calculada antes, com a tela inteira. Encolher só esses dois
+// valores (e refazer as paredes) mantém a câmera em tela cheia e traz a mesa para o centro.
+const centerArena = (box) => {
+    const setDimensions = box.setDimensions.bind(box);
+    box.setDimensions = (dims) => {
+        setDimensions(dims);
+        box.display.containerWidth *= ARENA_X;
+        box.display.containerHeight *= ARENA_Y;
+        box.makeWorldBox();
+    };
+};
+
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 // Saída dos dados: um a um, cada dado dá um pequeno salto e encolhe girando até sumir.
@@ -100,6 +119,7 @@ const DiceOverlay = () => {
                             material: 'plastic'
                         }
                     });
+                    centerArena(box);
                     await box.initialize();
                     return box;
                 })().catch((e) => { boxPromise = null; throw e; });
@@ -201,10 +221,9 @@ const DiceOverlay = () => {
             className={`pointer-events-none absolute inset-0 z-[45] transition-opacity duration-200 ${active ? 'opacity-100' : 'opacity-0'}`}
             aria-hidden={!result}
         >
-            {/* Área de lançamento no centro da tela: as paredes invisíveis da física ficam
-                nas bordas dela. Fica abaixo da barra superior, longe das janelas laterais
-                e acima do cartão de resultado e dos avisos do rodapé. */}
-            <div id={STAGE_ID} className="absolute left-1/2 top-[14vh] bottom-[max(25vh,200px)] w-[min(52vw,800px)] -translate-x-1/2" />
+            {/* Desenho em tela cheia; a mesa (paredes da física) fica no centro, entre a
+                barra superior e o cartão de resultado. */}
+            <div id={STAGE_ID} className="absolute inset-0" />
             {result && (
                 <div className={`absolute inset-x-0 bottom-32 flex justify-center transition duration-300 ease-in ${leaving ? 'translate-y-3 opacity-0' : 'animate-in fade-in slide-in-from-bottom-2 duration-200'}`} role="status">
                     <div
