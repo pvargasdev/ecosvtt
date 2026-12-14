@@ -10,6 +10,15 @@ const GAP = 10;          // espaço entre dados vizinhos (unidades da cena)
 const SPREAD_STEPS = 80; // passos para afastar dados sobrepostos
 const WALL = 0.93;       // posição das paredes em relação à mesa (igual à biblioteca)
 
+// O d4 da biblioteca tem três números pequenos por face e para com a ponta para cima, então
+// nada fica legível visto de cima. Aqui ele ganha um número grande por face, como os outros
+// dados, e termina com a face do resultado voltada para a câmera. A inclinação deixa a face
+// de baixo aparecendo, senão ele pareceria um triângulo plano.
+const D4_LEAN = 28 * Math.PI / 180;
+const D4_TINT = [0.9, 0.9, 0.96]; // inclinado, ele recebe mais luz quente; compensa para igualar aos outros
+const D4_TEXTURE = 256;
+const d4Textures = new Map(); // "valor|cores" -> textura
+
 // Inclinação (graus) com que a biblioteca escreve o número na textura de cada dado.
 const textTilt = (shape, label) => {
     if (shape === 'd8') return label % 2 ? -127.5 : -7.5;
@@ -24,23 +33,20 @@ const vertex = (die, attribute, index) => {
 
 const turned = (die, [x, y, z], pose) => die.position.clone().set(x, y, z).applyQuaternion(pose);
 
-// Face numerada mais voltada para `side` (1 = câmera, -1 = mesa), com o dado na pose dada.
-const numberedFace = (die, pose, side) => {
+// Face numerada mais voltada para a câmera, com o dado na pose dada.
+const numberedFace = (die, pose) => {
     let best = null;
     for (const group of die.geometry.groups) {
         if (group.materialIndex === 0) continue; // quina chanfrada, sem número
         const normal = turned(die, vertex(die, 'normal', group.start), pose);
-        if (!best || normal.z * side > best.normal.z * side) best = { group, normal };
+        if (!best || normal.z > best.normal.z) best = { group, normal };
     }
     return best;
 };
 
 // Ângulo (rad) no eixo vertical que deixa o número em pé na tela.
 const uprightAngle = (die, pose) => {
-    const { group, normal } = numberedFace(die, pose, 1);
-    // d4: nenhuma face fica para cima; vira uma das laterais para a base da tela.
-    if (die.shape === 'd4') return -Math.PI / 2 - Math.atan2(normal.y, normal.x);
-
+    const { group } = numberedFace(die, pose);
     // Direção "para cima" do texto, levada da textura para o espaço pelos UVs do triângulo.
     const [p0, p1, p2] = [0, 1, 2].map(k => vertex(die, 'position', group.start + k));
     const [t0, t1, t2] = [0, 1, 2].map(k => vertex(die, 'uv', group.start + k));
@@ -53,6 +59,42 @@ const uprightAngle = (die, pose) => {
     const r = (b * u1 - a * v1) / det;
     const up = turned(die, p0.map((c, k) => s * (p1[k] - c) + r * (p2[k] - c)), pose);
     return Math.atan2(up.x, up.y);
+};
+
+const d4Texture = (value, { ink, paper, font }, Texture) => {
+    const key = [value, ink, paper, font].join('|');
+    if (!d4Textures.has(key)) {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = D4_TEXTURE;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = paper;
+        ctx.fillRect(0, 0, D4_TEXTURE, D4_TEXTURE);
+        ctx.fillStyle = ink;
+        ctx.font = `${D4_TEXTURE * 0.42}px ${font}`;
+        ctx.textAlign = 'center';
+        // Centraliza pelo desenho do dígito, não pela linha de texto.
+        const box = ctx.measureText(value);
+        const x = (D4_TEXTURE + box.actualBoundingBoxLeft - box.actualBoundingBoxRight) / 2;
+        ctx.fillText(value, x, (D4_TEXTURE + box.actualBoundingBoxAscent - box.actualBoundingBoxDescent) / 2);
+        d4Textures.set(key, new Texture(canvas));
+    }
+    return d4Textures.get(key);
+};
+
+// Imprime um número por face: o resultado na face que vai parar voltada para a câmera.
+const printD4 = (box, die, value) => {
+    const shown = numberedFace(die, die.userData.rest.quaternion).group.materialIndex;
+    const factory = box.DiceFactory;
+    const look = { ink: factory.label_color_rand, paper: factory.dice_color_rand, font: factory.get('d4').font };
+    const others = [1, 2, 3, 4].filter(v => v !== value);
+    const faces = new Set(die.geometry.groups.map(g => g.materialIndex).filter(Boolean));
+    faces.forEach((index) => {
+        const material = die.material[index];
+        material.map = d4Texture(index === shown ? value : others.pop(), look, material.map.constructor);
+        material.bumpMap = null; // o relevo da biblioteca ainda traz os números antigos
+        material.color.setRGB(...D4_TINT);
+        material.needsUpdate = true;
+    });
 };
 
 // Afasta os dados que terminariam sobrepostos, sem sair da mesa.
@@ -83,13 +125,19 @@ const spread = (spots, halfW, halfH) => {
 
 // Calcula, para todos os dados, a diferença entre onde a física para e a pose legível.
 const planPoses = (box) => {
-    const spots = box.diceList.map((die) => {
+    const spots = box.diceList.map((die, i) => {
+        const isD4 = die.shape === 'd4';
+        if (isD4) printD4(box, die, Number(box.notationVectors.result[i]));
         const { quaternion: rest, position } = die.userData.rest;
-        const zAxis = die.position.clone().set(0, 0, die.shape === 'd4' ? -1 : 1);
-        // Deita a face do resultado (no d4, a base) exatamente no plano da mesa.
-        const flatten = rest.clone().setFromUnitVectors(numberedFace(die, rest, zAxis.z).normal.normalize(), zAxis);
+        // Volta a face do resultado exatamente para a câmera.
+        const flatten = rest.clone().setFromUnitVectors(numberedFace(die, rest).normal.normalize(), die.position.clone().set(0, 0, 1));
         const half = uprightAngle(die, flatten.clone().multiply(rest)) / 2;
         const turn = rest.clone().set(0, 0, Math.sin(half), Math.cos(half));
+        if (isD4) {
+            // Inclina para o alto da tela, já com o número em pé.
+            const lean = rest.clone().set(Math.sin(-D4_LEAN / 2), 0, 0, Math.cos(D4_LEAN / 2));
+            flatten.premultiply(turn).premultiply(lean).premultiply(turn.clone().conjugate());
+        }
         const pose = turn.clone().multiply(flatten).multiply(rest);
 
         let r = 0, bottom = 0;
@@ -163,16 +211,3 @@ export const keepDiceReadable = (box) => {
 
 // Solta os dados do alinhamento (para a animação de saída poder girá-los).
 export const releaseDice = (box) => box.diceList.forEach((die) => { die.userData.plan = null; });
-
-// Valor a mostrar sobre cada d4, com a posição em px a partir do centro da tela.
-export const d4Marks = (box) => {
-    const { clientWidth: w, clientHeight: h } = box.renderer.domElement;
-    const toPx = (point) => { point.project(box.camera); return { x: point.x * w / 2, y: -point.y * h / 2 }; };
-    return box.diceList.flatMap((die, i) => {
-        if (die.shape !== 'd4') return [];
-        const radius = die.geometry.boundingSphere.radius;
-        const center = toPx(die.position.clone());
-        const edge = toPx(die.position.clone().setX(die.position.x + radius));
-        return [{ index: i, value: box.notationVectors.result[i], x: center.x, y: center.y, size: Math.round(edge.x - center.x) }];
-    });
-};

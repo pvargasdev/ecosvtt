@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Hand } from 'lucide-react';
 import { toForcedNotation } from '../../dice/roll';
-import { keepDiceReadable, releaseDice, d4Marks } from '../../dice/readable';
+import { keepDiceReadable, releaseDice } from '../../dice/readable';
 import { useTranslation } from '../../i18n';
 import { useGame } from '../../context/GameContext';
 import { useNetwork } from '../../network';
@@ -78,7 +78,6 @@ const DiceOverlay = () => {
     const t = useTranslation();
     const [active, setActive] = useState(false);
     const [result, setResult] = useState(null);
-    const [marks, setMarks] = useState([]); // valor escrito sobre cada d4
     const [leaving, setLeaving] = useState(false);
     const { broadcastDiceClear } = useGame();
     const { isPlayer, isHost, shareDiceClear } = useNetwork();
@@ -156,22 +155,18 @@ const DiceOverlay = () => {
             while (queue.length && alive) {
                 const roll = queue.shift();
                 currentId = roll.id;
-                setMarks([]);
                 setResult(null);
                 setLeaving(false);
                 let box = null;
-                let landed = false;
                 try {
                     box = await getBox();
                     if (!alive) return;
                     await box.roll(toForcedNotation(roll));
-                    landed = true;
                 } catch (err) {
                     console.warn('Dados 3D indisponíveis:', err);
                 }
                 if (!alive) return;
                 setResult(roll);
-                if (landed) setMarks(d4Marks(box));
                 window.dispatchEvent(new CustomEvent('ecos-dice-settled', { detail: { id: roll.id } }));
                 await holdResult(roll.id);
                 gathered.delete(roll.id);
@@ -180,7 +175,6 @@ const DiceOverlay = () => {
                 if (box) { try { await animateOut(box); } catch { /* nada para limpar */ } }
                 if (!alive) return;
                 setResult(null);
-                setMarks([]);
                 setLeaving(false);
             }
             currentId = null;
@@ -233,22 +227,6 @@ const DiceOverlay = () => {
             {/* Desenho em tela cheia; a mesa (paredes da física) fica no centro, entre a
                 barra superior e o cartão de resultado. */}
             <div id={STAGE_ID} className="absolute inset-0" />
-            {/* O d4 para com a ponta para cima e os números pequenos em volta dela: o valor
-                é escrito por cima, na cor do próprio dado. */}
-            {marks.map(m => (
-                <div
-                    key={m.index}
-                    className="absolute"
-                    style={{ left: `calc(50% + ${m.x}px)`, top: `calc(50% + ${m.y}px)`, transform: 'translate(-50%, -50%)' }}
-                >
-                    <span
-                        className={`flex items-center justify-center rounded-full bg-[#f3f0dc] font-semibold leading-none tabular-nums text-[#0d0d0f] shadow-[0_1px_4px_rgba(0,0,0,0.45)] transition duration-200 ease-in ${leaving ? 'scale-0 opacity-0' : 'animate-in fade-in zoom-in-50 duration-200'}`}
-                        style={{ width: m.size * 0.8, height: m.size * 0.8, fontSize: m.size * 0.56, transitionDelay: leaving ? `${m.index * EXIT_STAGGER}ms` : undefined }}
-                    >
-                        {m.value}
-                    </span>
-                </div>
-            ))}
             {result && (
                 <div className={`absolute inset-x-0 bottom-32 flex justify-center transition duration-300 ease-in ${leaving ? 'translate-y-3 opacity-0' : 'animate-in fade-in slide-in-from-bottom-2 duration-200'}`} role="status">
                     <div
